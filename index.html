@@ -445,15 +445,15 @@ const T={
     offNoShift:'Không có ca trực',
     mIn:'Gọi vào (15p)',
     mAns:'Tỷ lệ trả lời (15p)',
-    mOb:'Lỗi gọi ra · Nhà mạng cao nhất',
+    mOb:'Lỗi gọi ra (10p)',
     mAg:'Sẵn sàng · Logout 5p',
     vsBase:(n)=>`· Thường ${n}`,
     callsWord:(a,b)=>`${a}/${b} cuộc`,
     smallSample:'Mẫu nhỏ',
-    sessions10m:(nm,t,n)=>`${nm}: ${t}/${n} phiên (10p)${n<10?' · Chưa đủ 10':''}`,
+    sessions10m:(nm,t,n)=>`${nm}: ${t}/${n}${n<10?' · Chưa đủ 10':' phiên'}`,
     noData:'Chưa đủ dữ liệu',
     lostAgentSub:'Mất nguồn tổng đài viên',
-    logoutSub:(r,x,y)=>`Logout: ${r} (${x}/${y})`,
+    logoutSub:(r,x,y)=>`${x}/${y} đầu ca (${r})`,
     chartHead:'Lưu lượng trong ca (mỗi 30 phút)',
     plotIn:'Gọi vào',
     plotOut:'Gọi ra',
@@ -475,7 +475,7 @@ const T={
     drGroupInc:'Sự cố đang ảnh hưởng nhánh này',
     drChainTitle:'5 chặng kỹ thuật (Khoanh vùng lỗi thoại vs. dữ liệu)',
     c1:'1. Đường truyền / Tổng đài',
-    c1Bad:'Phát hiện bất thường lưu lượng / đầu số',
+    c1Bad:'Phát hiện bất thường lưu lượng / luồng gọi ra',
     c1Ok:'Nhận & đẩy cuộc bình thường · Trễ 0s',
     c2:(ln)=>`2. Lời chào định tuyến (${ln})`,
     c2Bad:'Không có lượt gọi qua nhánh trong 5 phút',
@@ -569,7 +569,7 @@ const T={
       agentSess:'Phiên đăng nhập tổng đài viên',
       agentNet:'Kết nối mạng / Thiết bị tổng đài viên',
       dataFeed:'Luồng dữ liệu tổng đài viên',
-      outbound:'Đầu số gọi ra / Nhà mạng'
+      outbound:'Luồng gọi ra / Nhà mạng'
     },
     incText:{
       zeroT:'0 lượt gọi vào trong 5 phút',
@@ -605,8 +605,8 @@ const T={
       feed:(n,a,x,lim)=>`${n} lần lỗi (ngưỡng ≥ ${a}) · Trễ ${x}p (ngưỡng > ${lim}p)`,
       zero:(x,n,a)=>`${x} lượt gọi vào · Mức thường = ${n} (≥ ${a})`,
       drop:(p,d,y,n)=>`Giảm ${p} (${d} lượt) trong ${y}p · Mức thường = ${n}`,
-      out:(x,n,r,fl)=>`${x}/${n} phiên lỗi (${r}) · Ngưỡng ≥ ${fl}`,
-      ag:(x,n,r,a,b)=>`${x}/${n} người (${r}) · Ngưỡng ≥ ${a}% & ≥ ${b} người`
+      out:(x,n,r,fl)=>`${r} · Ngưỡng ≥ ${fl}`,
+      ag:(x,n,r,a,b)=>`${r} · Ngưỡng ≥ ${a}% & ≥ ${b} người`
     }
   },
   en:{
@@ -644,15 +644,15 @@ const T={
     offNoShift:'No active shift',
     mIn:'Inbound (15m)',
     mAns:'Answer Rate (15m)',
-    mOb:'Outbound Errors · Worst Carrier',
+    mOb:'Outbound Err (10m)',
     mAg:'Ready · 5m Logout',
     vsBase:(n)=>`· Base ${n}`,
     callsWord:(a,b)=>`${a}/${b} calls`,
     smallSample:'Low volume',
-    sessions10m:(nm,t,n)=>`${nm}: ${t}/${n} calls (10m)${n<10?' · Under 10':''}`,
+    sessions10m:(nm,t,n)=>`${nm}: ${t}/${n}${n<10?' · Under 10':' calls'}`,
     noData:'Insufficient data',
     lostAgentSub:'Agent feed offline',
-    logoutSub:(r,x,y)=>`Logout: ${r} (${x}/${y})`,
+    logoutSub:(r,x,y)=>`${x}/${y} shift start (${r})`,
     chartHead:'Shift Traffic (30-min intervals)',
     plotIn:'Inbound',
     plotOut:'Outbound',
@@ -674,7 +674,7 @@ const T={
     drGroupInc:'Active incidents impacting this line',
     drChainTitle:'5-Stage Call Chain (Voice vs. Data Isolation)',
     c1:'1. Trunk / PBX',
-    c1Bad:'Abnormal call volume or trunk failure detected',
+    c1Bad:'Abnormal call volume or outbound carrier failure detected',
     c1Ok:'Receiving & routing normally · 0s delay',
     c2:(ln)=>`2. IVR Routing (${ln})`,
     c2Bad:'Zero inbound calls routed in last 5 minutes',
@@ -768,7 +768,7 @@ const T={
       agentSess:'Agent Session Layer',
       agentNet:'Agent Client / Network',
       dataFeed:'Agent Telemetry Pipeline',
-      outbound:'Outbound Trunk / Carrier'
+      outbound:'Outbound Flow / Carrier'
     },
     incText:{
       zeroT:'0 inbound calls in 5 minutes',
@@ -804,8 +804,8 @@ const T={
       feed:(n,a,x,lim)=>`${n} failed checks (threshold ≥ ${a}) · Age ${x}m (limit > ${lim}m)`,
       zero:(x,n,a)=>`${x} inbound calls · Baseline = ${n} (≥ ${a})`,
       drop:(p,d,y,n)=>`Dropped ${p} (${d} calls) over ${y}m · Baseline = ${n}`,
-      out:(x,n,r,fl)=>`${x}/${n} failed (${r}) · Threshold ≥ ${fl}`,
-      ag:(x,n,r,a,b)=>`${x}/${n} agents (${r}) · Threshold ≥ ${a}% & ≥ ${b}`
+      out:(x,n,r,fl)=>`${r} · Threshold ≥ ${fl}`,
+      ag:(x,n,r,a,b)=>`${r} · Threshold ≥ ${a}% & ≥ ${b}`
     }
   }
 };
