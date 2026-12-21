@@ -208,6 +208,22 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:4px 0 28px}
 .svc.off .svc-dot{background:#94a3b8;box-shadow:none}
 .off-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:#e2e8f0;color:#475569;margin-left:6px}
 .sample-note{font-size:11px;color:var(--ink-3);font-weight:500}
+
+.live-tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--ink-2);padding:0 10px;height:32px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line)}
+.live-tag .ldot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.demo-dock{position:fixed;right:20px;bottom:20px;z-index:25;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.demo-fab{height:36px;padding:0 14px;border-radius:999px;background:var(--primary);color:#fff;border:0;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(15,23,42,.22);cursor:pointer}
+.demo-fab:hover{background:#1e293b}
+.demo-fab .ddot{width:7px;height:7px;border-radius:50%;background:#34d399}
+.demo-fab.hot .ddot{background:#f87171}
+.demo-fab.warn .ddot{background:#fbbf24}
+.demo-pop{width:300px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(15,23,42,.18);padding:12px;display:none}
+.demo-pop.open{display:block}
+.demo-grp{margin-bottom:10px}.demo-grp:last-child{margin-bottom:0}
+.demo-grp small{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);margin:0 0 5px 6px}
+.demo-pop button{width:100%;text-align:left;height:auto;padding:7px 10px;border-radius:8px;border:1px solid transparent;background:transparent;font-size:12.5px;font-weight:500;color:var(--ink-2);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.demo-pop button:hover{background:var(--surface-2);color:var(--ink)}
+.demo-pop button[aria-pressed="true"]{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;font-weight:600}
 </style>
 </head>
 <body>
@@ -219,20 +235,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:4px 0 28px}
       CCH <span>Call Monitor</span>
     </div>
     <div class="hdr-actions">
-      <div class="seg" role="group" aria-label="Chế độ mô phỏng">
-        <button id="good" data-act="mode:0">Bình thường</button>
-        <button id="bad" data-act="mode:1">Có sự cố</button>
-      </div>
-      <select id="scenario" aria-label="Kịch bản sự cố">
-        <option value="base">SC-02 Logout &amp; SC-03 Lỗi Outbound</option>
-        <option value="drop">IN04 · Inbound giảm (Thuốc)</option>
-        <option value="zero">IN01 · Mất hoàn toàn Inbound 5p</option>
-        <option value="disc">AG04 · Agent mất kết nối (Vắc xin)</option>
-        <option value="feed">D03 · Nguồn Agent ngừng phản hồi</option>
-        <option value="stale">D03 · Nguồn Agent trễ 6 phút</option>
-        <option value="both">SC-02 + D03 · Sự cố kèm mất nguồn</option>
-        <option value="offhours">Lịch nghỉ · Line 2 &amp; 3 ngoài giờ</option>
-      </select>
+      <span class="live-tag" title="Đồng bộ dữ liệu realtime"><i class="ldot"></i>14:00 GMT+7</span>
       <button class="dh-btn" id="dhBtn" data-act="drawer:health"></button>
       <button data-act="drawer:rules">Alert Rules</button>
     </div>
@@ -290,6 +293,31 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:4px 0 28px}
   </div>
   <div class="dr-body" id="drBody"></div>
 </aside>
+
+
+<!-- FLOATING DEMO SIMULATOR (Hidden from Production Header) -->
+<div class="demo-dock" id="demoDock">
+  <div class="demo-pop" id="demoPop" role="menu" aria-label="Chọn kịch bản trình diễn">
+    <div class="demo-grp">
+      <small>Vận hành</small>
+      <button data-act="preset:normal"><span>Bình thường</span></button>
+      <button data-act="preset:offhours"><span>Lịch nghỉ lễ (Line 2 &amp; 3)</span></button>
+    </div>
+    <div class="demo-grp">
+      <small>Sự cố thoại</small>
+      <button data-act="preset:base"><span>Logout hàng loạt + Lỗi đầu số V-02</span></button>
+      <button data-act="preset:drop"><span>Sụt giảm cuộc gọi vào (Thuốc)</span></button>
+      <button data-act="preset:zero"><span>Mất hẳn cuộc gọi vào 5p (Thuốc)</span></button>
+      <button data-act="preset:disc"><span>Agent rớt kết nối (Vắc xin)</span></button>
+    </div>
+    <div class="demo-grp">
+      <small>Sự cố dữ liệu</small>
+      <button data-act="preset:feed"><span>Mất nguồn Agent Status</span></button>
+      <button data-act="preset:both"><span>Lỗi đầu số V-02 + Mất nguồn Agent</span></button>
+    </div>
+  </div>
+  <button class="demo-fab" id="demoFab" data-act="toggleDemo"><span class="ddot"></span><span id="demoLbl">Demo: Bình thường</span></button>
+</div>
 
 <script>
 const $=id=>document.getElementById(id),
@@ -401,7 +429,7 @@ function buildRows(){
   return base.map((x,i)=>{
     const r={...x,startLogin:sum(x.a)};
     if(!st.inc) return r;
-    if(i===0 && ['base','both'].includes(st.demo)) return {...r,...badA};
+    if(i===0 && st.demo==='base') return {...r,...badA};
     if(i===0 && st.demo==='drop') return {...r,v:[...x.v.slice(0,11),54],s:[9,8,1],w15:[49,28,5],ans15:26};
     if(i===0 && st.demo==='zero') return {...r,v:[...x.v.slice(0,11),68],s:[0,0,0],w15:[40,0,5],ans15:0};
     if(i===1 && st.demo==='disc') return {...r,a:[4,10,6],disc:3};
@@ -425,7 +453,7 @@ function alertsNow(){
     const prior=list.length;
     push('zero',g,x.n,[Math.round(x.r[11]/6),x.s[0]],'SC-IN01','0 lượt gọi vào trong 5 phút','Trunk/PBX → IVR','Kiểm tra Trunk/PBX, gọi thử trực tiếp vào '+x.n+' và đối chiếu kịch bản IVR.');
     if(prior===list.length) push('drop',g,x.n,x.w15,'SC-IN04',`Inbound giảm ${pct(ratio(x.w15[0]-x.w15[1],x.w15[0]))}`,'Trunk/PBX → IVR','So sánh bộ đếm PBX với Telco CDR, gọi thử đúng nhánh '+x.n+'.');
-    push('logout',g,x.n,[x.startLogin,x.logout],g?'LO-'+g:'SC-02',`${x.logout}/${x.startLogin} agent logout ngoài lịch`,'Agent (MPT Session)','Xác minh lịch ca với Sale Lead, kiểm tra login lại & READY, gọi thử 2 chiều.');
+    if(!st.lost) push('logout',g,x.n,[x.startLogin,x.logout],g?'LO-'+g:'SC-02',`${x.logout}/${x.startLogin} agent logout ngoài lịch`,'Agent (MPT Session)','Xác minh lịch ca với Sale Lead, kiểm tra login lại & READY, gọi thử 2 chiều.');
     if(!st.lost||st.demo==='disc') push('disc',g,x.n,[x.startLogin,x.disc],'SC-DC01',`${x.disc}/${x.startLogin} agent mất kết nối`,'Agent (Client / Network)','Kiểm tra log CLIENT_DISCONNECT / WebSocket 1006 và khả năng bật lại READY.');
     if(st.lost) push('feed',g,x.n,st.demo==='stale'?[0,6,1]:[2,1,1],'DH-'+g,'Nguồn Agent '+(st.demo==='stale'?'cập nhật trễ 6 phút':'ngừng phản hồi'),'Data Pipeline (Agent Feed)','Kiểm tra webhook MPT → Kafka → Telco CDRs. Thẻ Agent đã tạm ngừng hiển thị số.');
   });
@@ -448,10 +476,10 @@ const stageTag=s=>s===1?tag('Chờ tiếp nhận','bad'):s===5?tag('Đã đóng'
 
 /* ===== RENDER MAIN PAGE (3 BLOCKS ONLY) ===== */
 function render(){
-  $('good').setAttribute('aria-pressed',!st.inc);
-  $('bad').setAttribute('aria-pressed',st.inc);
-  $('scenario').style.display=st.inc?'inline-block':'none';
-  $('scenario').value=st.demo;
+  const curKey=!st.inc?'normal':st.demo;
+  const presetNames={normal:'Bình thường',offhours:'Lịch nghỉ lễ',base:'Logout + Lỗi V-02',drop:'Sụt Inbound',zero:'Mất Inbound 5p',disc:'Rớt kết nối',feed:'Mất nguồn Agent',both:'Lỗi V-02 + Mất nguồn'};
+  $('demoLbl').textContent='Demo: '+(presetNames[curKey]||'Bình thường');
+  $('demoPop').querySelectorAll('button[data-act^="preset:"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act==='preset:'+curKey));
   $('dhBtn').className='dh-btn'+(st.lost?' off':'');
   $('dhBtn').innerHTML=`<span class="pulse"></span>Data Health ${st.lost?'3/4':'4/4'}`;
   $('plotIn').setAttribute('aria-pressed',st.plot==='in');
@@ -488,6 +516,7 @@ function render(){
     :'Tenant Ecom · Hotline 18006928 · Đồng bộ lúc 14:00:00 (GMT+7) · 4/4 nguồn dữ liệu đạt.';
 
   $('hero').className='hero '+heroCls;
+  $('demoFab').className='demo-fab'+(heroCls==='bad'?' hot':heroCls==='miss'?' warn':'');
   $('hero').innerHTML=`<div class="hero-top">
     <div class="hero-lead">
       <div class="hero-icon">${heroIcon}</div>
@@ -726,7 +755,13 @@ function renderDrawer(){
 }
 
 const act={
-  mode(v){st.inc=v==='1';if(!st.inc){st.lost=false;st.demo='base'}lifecycle.clear();incLogs.clear();closeDrawer();render()},
+  toggleDemo(){$('demoPop').classList.toggle('open')},
+  preset(p){
+    $('demoPop').classList.remove('open');
+    if(p==='normal'){st.inc=false;st.demo='base';st.lost=false;}
+    else{st.inc=true;st.demo=p;st.lost=['feed','stale','both'].includes(p);}
+    lifecycle.clear();incLogs.clear();closeDrawer();render();
+  },
   plot(d){st.plot=d;render()},
   drawer(type,arg){openDrawer(type,arg)},
   closeDrawer(){closeDrawer()},
@@ -740,7 +775,7 @@ const act={
     incLogs.set(id,logs); render();
   }
 };
-$('scenario').onchange=e=>{st.demo=e.target.value;st.lost=['feed','stale','both'].includes(st.demo);lifecycle.clear();incLogs.clear();closeDrawer();render()};
+document.addEventListener('click',e=>{if(!e.target.closest('#demoDock'))$('demoPop').classList.remove('open')});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const p=b.dataset.act.split(':');act[p[0]](...p.slice(1))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.drawer)closeDrawer()});
 addEventListener('resize',drawChart);
