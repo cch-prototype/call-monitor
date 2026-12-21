@@ -1,635 +1,1109 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Giám sát tổng đài · CCH</title>
-<meta name="description" content="CCH Monitor · Demo giám sát Inbound, Outbound, Agent và cấu hình cảnh báo trên dữ liệu giả lập.">
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCH Call Monitor · Giám sát tổng đài</title>
+<meta name="description" content="CCH Call Monitor · Giám sát vận hành Inbound, Outbound, Agent và Data Health theo chuẩn MVP Pilot.">
 <style>
-:root{--ink:#14233f;--muted:#566781;--line:#e3e9f2;--soft:#f6f8fc;--in:#205bee;--out:#7446d8;--agent:#047a5b;--red:#c02a3c}
+:root{
+  --bg:#f4f6f9;--surface:#fff;--soft:#f8fafc;--line:#e2e8f0;--line-strong:#cbd5e1;
+  --ink:#0f172a;--ink-2:#334155;--muted:#64748b;
+  --primary:#1d4ed8;--primary-soft:#eff6ff;--primary-line:#bfdbfe;
+  --in:#1d4ed8;--out:#6d28d9;--agent:#047857;
+  --ok:#047857;--ok-bg:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-bg:#fffbeb;--warn-line:#fde68a;
+  --bad:#dc2626;--bad-bg:#fef2f2;--bad-line:#fecaca;
+  --radius:12px;--shadow:0 1px 2px rgba(15,23,42,.05);
+}
 *{box-sizing:border-box}
-body{margin:0;min-width:320px;background:#f2f5fa;color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
-h1,h2,h3,p{margin:0;padding:0}h1{font-size:25px;line-height:1.25;letter-spacing:-.6px}h2{font-size:16.5px;letter-spacing:-.2px}h3{font-size:15px}
-small,.muted{color:var(--muted);font-size:13px}svg{flex:none;vertical-align:middle}
-button{font:inherit;font-weight:600;color:inherit;background:#fff;border:1px solid #d5deeb;border-radius:10px;padding:8px 14px;min-height:38px;cursor:pointer}
-button:hover{background:#eef3fe}
-:focus-visible{outline:3px solid #6fa0fa;outline-offset:2px}
-.wrap{width:min(1280px,94%);margin:auto}
-.row{display:flex;align-items:center;gap:10px}.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.red{color:var(--red)}
-header{background:#fff}
-header .wrap{padding:12px 0}
-.logo{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:730;letter-spacing:-.4px;white-space:nowrap}
-.logo i{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(140deg,#3c7bff,#5b3fe0);color:#fff}
-.logo span{font-weight:450;color:var(--muted)}
-.sample{font-size:12px;font-weight:600;color:#7a5200;background:#fff4d9;border-radius:20px;padding:4px 10px;white-space:nowrap}
-.seg{display:flex;gap:3px;padding:4px;background:#e9eef6;border-radius:12px}
-.seg button{border:0;background:none;color:var(--muted);font-size:13px;min-height:34px;padding:5px 13px;border-radius:9px;white-space:nowrap}
-.seg button:hover{color:var(--ink)}
-.seg [aria-pressed=true]{background:#fff;color:var(--in);box-shadow:0 1px 4px #132a5126}
-.seg #bad[aria-pressed=true]{color:var(--red)}
-.ghost,.dh{display:inline-flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}
-.dh .dot{color:#10a06f}.dh.off{background:#fff8e8;border-color:#efcf8a;color:#7a5200}.dh.off .dot{color:#d98a0b}
-.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 5px 14px #1c335a0a}
-.tabs{display:flex;gap:8px;padding:0 0 10px}
-.tabs button{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 24px;border:1px solid var(--line);background:var(--soft);color:var(--muted);font-size:16px;border-radius:12px}
-.tabs button:hover{color:var(--ink);background:#eaf0fc}
-.tabs [aria-selected=true]{color:#fff;background:#193e9f;border-color:#193e9f;box-shadow:0 4px 12px #193e9f38}
-.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:20px;background:#cf2f41;color:#fff;font-size:12px;font-weight:700}
-.title{padding:24px 0 20px}.title small{display:block;margin-top:3px}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
-.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:650;padding:4px 10px;border-radius:20px;background:#e0f6ed;color:#04684c;white-space:nowrap}
-.tag .dot{width:7px;height:7px}.tag.bad{background:#ffe6e8;color:#a81f31}.tag.wip{background:#e6edff;color:#1c49bd}.tag.miss{background:#fff1d2;color:#7a5200}
-.panel{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 6px #263a6007;min-width:0;margin-bottom:18px}
-.pad{padding:20px 22px}
-.icon{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;flex:none}
-.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:20px}
-.lane{min-width:0}.lane .head{display:flex;align-items:center;gap:10px;margin-bottom:12px}.head .link{margin-left:auto}
-.cards{display:grid;gap:16px}
-.card{display:flex;flex-direction:column;margin:0;padding:20px 22px 14px;border-top:3px solid var(--c)}
-.card.hot{background:#fff8f8;border-color:#f3c3c8;border-top-color:#cf2f41}.card.hot .num{color:var(--red)}
-.cap{font-weight:600;color:#40516d;line-height:1.35}
-.num{font-size:42px;font-weight:720;letter-spacing:-1.6px;line-height:1.15;margin:10px 0 4px}.num em{font-size:16px;font-style:normal;font-weight:500;letter-spacing:0;color:var(--muted);margin-left:7px}
-.none .num{color:#94a2b7}
-.sub{font-size:13px;color:var(--muted);margin-bottom:14px}.sub b{color:var(--ink)}
-.five{margin-top:auto;padding-top:11px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:4px 8px;flex-wrap:wrap}.five b{color:var(--ink)}.hot .five b{color:var(--red)}
-.link{border:0;background:none;color:var(--in);font-size:13px;padding:4px 6px;min-height:30px;border-radius:7px;white-space:nowrap}
-.legend{display:flex;flex-wrap:wrap;gap:5px 16px;font-size:12.5px;color:#475976}
-.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:20px;border-top:3px solid}.legend i.ref{border-top:2px dashed #8495ae}.legend i.block{width:9px;height:11px;border:0;border-radius:2px}
-.graph{position:relative;height:232px;margin-top:14px;border-radius:8px;touch-action:pan-y}
-.graph svg{width:100%;height:100%;display:block}
-.hint{position:absolute;top:0;transform:translateX(-50%);pointer-events:none;background:#14233f;color:#fff;font-size:12.5px;padding:8px 12px;border-radius:9px;white-space:nowrap;z-index:2}
-.cur{position:absolute;top:8px;bottom:28px;border-left:1px dashed #6b7f9d;pointer-events:none}
-.scroll{overflow:auto;border-radius:0 0 16px 16px}
-table{border-collapse:collapse;width:100%;text-align:right}
-th,td{padding:13px 14px;border-top:1px solid #ebeff5;font-size:14px}td{white-space:nowrap}th{background:var(--soft);color:#4e607b;font-size:12.5px;font-weight:600;line-height:1.35;vertical-align:bottom}
-th:first-child,td:first-child{text-align:left;padding-left:22px}th:last-child,td:last-child{padding-right:22px}
-tbody tr{cursor:pointer}tbody tr:hover{background:#f0f5ff}tr.group{background:#fafbfe;font-weight:650}tr.warn{background:#fff5f5}
-td .link{text-align:left;color:var(--ink);font-size:14px;padding-left:0}td .link:hover{color:var(--in);background:none}tr.child .link{padding-left:18px;font-weight:500}
-.alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin-bottom:22px}
-.alert{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:13px 18px;background:#fff6f6;border:1px solid #f4c4c9;border-left:5px solid #cf2f41;border-radius:14px}
-.alert.wip{background:#f5f8ff;border-color:#c9d8fb;border-left-color:#2d63e6}
-.alert>div:first-child{min-width:0;flex:1 1 300px}.alert h3{margin:5px 0 1px}.alert p{font-size:13px;color:#4c5b74}.alert .row{flex-wrap:wrap}.alert .acts{gap:8px}
-.alert .acts button{font-size:13px;min-height:36px;padding:6px 13px}
-.primary,.alert .primary{background:#1e55dd;border-color:#1e55dd;color:#fff}.primary:hover{background:#1744b8!important}
-.lost{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:10px 16px;margin-bottom:18px;background:#fff8e8;border:1px solid #efd9a6;border-radius:12px;color:#6d4a00;font-size:13.5px}.lost .link{margin-left:auto}
-.outside{margin:-8px 0 16px;font-size:13px;color:var(--muted)}
-footer{padding:4px 0 28px;font-size:12.5px;color:var(--muted)}
-dialog{border:0;border-radius:18px;padding:24px;width:min(94%,560px);max-height:90vh;overflow:auto;color:inherit;box-shadow:0 18px 70px #1627454d}
-dialog::backdrop{background:#0f1f3b73}dialog h2{font-size:20px;outline:0}dialog h3{margin:18px 0 6px}dialog p{margin:11px 0;color:#475976}
-.item{padding:10px 0;border-bottom:1px solid var(--line)}.item b{text-align:right}.item span{color:#40516d}.item .tag{color:#04684c}.item .tag.bad{color:#a81f31}.item .tag.wip{color:#1c49bd}.item .tag.miss{color:#7a5200}
-.wide{width:100%;margin-top:18px}.close{font-size:20px;line-height:1;padding:6px 12px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:1000px){header .wrap{flex-wrap:wrap}.lanes{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}}
-@media(max-width:760px){
-.title{flex-direction:column;align-items:stretch;padding:16px 0 14px}.title .seg button{flex:1;padding:5px 6px}
-.scroll{overflow:visible}table,tbody{display:block}thead{display:none}
-tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:7px 20px;padding:13px 16px;border-top:1px solid var(--line)}tbody tr:last-child{border-radius:0 0 16px 16px}
-td,td:first-child,td:last-child{display:flex;align-items:center;justify-content:space-between;padding:0;border:0;font-weight:600;white-space:normal;text-align:right}
-td:first-child{grid-area:1/1}td:last-child{grid-area:1/2;justify-content:flex-end}
-td:not(:first-child):not(:last-child)::before{content:attr(data-label);font-weight:400;font-size:12px;color:var(--muted);text-align:left;padding-right:6px}
-}
-@media(max-width:600px){
-h1{font-size:22px}.wrap{width:calc(100% - 28px)}header .wrap{gap:9px}.logo span,.ghost span:not(.badge){display:none}.ghost,.dh{padding:7px 10px}
-header .seg{width:100%;order:5}header .seg button{flex:1}
-.tabs{gap:6px}.tabs button{flex:1;justify-content:center;padding:6px;font-size:14px;gap:6px;min-height:46px}.tabs svg{width:17px}
-.pad{padding:16px}.lanes{gap:18px}.cards{gap:10px}.card{padding:14px 14px 11px}.num{font-size:30px;letter-spacing:-1px}.num em{font-size:13px;margin-left:4px}
-.graph{height:195px}.alert{padding:12px 14px}dialog{padding:18px}
-}
-@media(max-width:430px){.tabs button>svg{display:none}tbody tr{grid-template-columns:1fr auto}td:not(:first-child):not(:last-child){grid-column:1/3}}
-@media(prefers-reduced-motion:no-preference){button{transition:background .15s,color .15s}}
-.plots{display:grid;gap:16px;margin-bottom:16px}
-.plots{grid-template-columns:1.94fr 1fr}
-.plot{padding:20px 22px 15px}
-.plot .between{flex-wrap:wrap}
-.donutbox{display:flex;align-items:center;justify-content:space-evenly;gap:18px;min-height:208px}
-.donut{width:min(46%,166px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;flex:none}
-.hole{width:76%;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;background:white;text-align:center}
-.hole b{font-size:30px;letter-spacing:-1px}
-.donutbox ul{padding:0;margin:0;list-style:none;flex:1;min-width:145px;max-width:195px}
-.donutbox li{display:flex;align-items:center;font-size:13px;padding:10px 0;white-space:nowrap}
-.donutbox strong{margin-left:auto;font-size:16px}
-.foot{padding-top:12px;border-top:1px solid var(--line);font-size:13px}
-header{border-bottom:1px solid var(--line)}
-header .wrap{padding:0;gap:18px}
-.tabs{gap:14px;padding:0;margin-right:auto}
-.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;min-height:64px;padding:3px 6px 0;font-size:14px;gap:5px}
-.tabs button svg{display:none}
-.tabs [aria-selected=true]{color:var(--in);background:transparent;border-color:var(--in);box-shadow:none}
-.cards{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
-.card{padding:15px 14px 13px;text-align:left;display:block;border:1px solid var(--line);font-weight:400}
-.card:hover{background:white;border-color:var(--c);box-shadow:0 3px 12px #263a6010}
-.card.hot{border-color:#f5c6c9}
-.cap{display:flex;gap:8px;align-items:center;font-size:13px}
-.cap .icon{height:27px;width:27px;color:var(--c);background:var(--tint);border-radius:8px}
-.num{font-size:31px;letter-spacing:-.9px;white-space:nowrap;margin:0}
-.value{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:10px 0 6px}
-.spark{width:37%;height:32px}
-.sub{font-size:12px;margin:0}
-.sub b{font-weight:650;color:var(--c)}
-.plot{display:flex;flex-direction:column;margin:0;padding:14px 20px 12px}
+body{margin:0;min-width:320px;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+h1{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+h2{font-size:15px;font-weight:650;letter-spacing:-.01em}
+h3{font-size:14px;font-weight:650}
+small,.muted{color:var(--muted);font-size:12.5px}
+svg{flex:none;vertical-align:middle}
+button,select,input{font:inherit}
+button{font-weight:550;color:var(--ink-2);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:6px 12px;min-height:34px;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+button:hover{background:var(--soft);border-color:#94a3b8;color:var(--ink)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.wrap{width:min(1320px,95%);margin:auto}
+.row{display:flex;align-items:center;gap:8px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.red{color:var(--bad)}
+
+/* Simulation Bar (tách biệt hoàn toàn với SaaS App Chrome) */
+.simbar{background:#0f172a;color:#cbd5e1;font-size:12.5px;border-bottom:1px solid #1e293b}
+.simbar .wrap{padding:7px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sim-tag{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#fbbf24;letter-spacing:.01em}
+.sim-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:#fbbf24}
+.sim-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sim-seg{display:inline-flex;background:#1e293b;padding:2px;border-radius:7px;border:1px solid #334155}
+.sim-seg button{border:0;background:transparent;color:#94a3b8;min-height:26px;padding:3px 10px;font-size:12px;border-radius:5px}
+.sim-seg button:hover{color:#f8fafc;background:transparent}
+.sim-seg button[aria-pressed=true]{background:#334155;color:#fff}
+.sim-seg #bad[aria-pressed=true]{background:#b91c1c;color:#fff}
+#scenario{background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:7px;padding:3px 10px;min-height:28px;font-size:12px}
+.sim-btn{background:#1e293b;color:#e2e8f0;border:1px solid #334155;min-height:28px;padding:3px 10px;font-size:12px;border-radius:7px}
+.sim-btn:hover{background:#334155;color:#fff;border-color:#475569}
+.sim-btn[aria-pressed=true]{background:#78350f;border-color:#b45309;color:#fef3c7}
+
+/* SaaS App Header */
+header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+header .wrap{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:9px;font-size:15.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.brand-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#1d4ed8,#4f46e5);color:#fff}
+.brand span{font-weight:450;color:var(--muted)}
+.tabs{display:flex;align-items:stretch;gap:4px;margin-right:auto;height:56px}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--muted);padding:0 14px;min-height:56px;display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:550}
+.tabs button:hover{color:var(--ink);background:transparent}
+.tabs button[aria-selected=true]{color:var(--primary);border-bottom-color:var(--primary);font-weight:650}
+.badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--bad);color:#fff;font-size:11px;font-weight:700}
+.util{display:flex;align-items:center;gap:8px}
+.util button{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 11px;min-height:34px}
+.dh .dot{color:var(--ok)}
+.dh.off{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn)}
+.dh.off .dot{color:var(--warn)}
+
+/* Page Title & Scope Filter */
+.page-head{padding:20px 0 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.page-meta{display:flex;align-items:center;gap:10px;margin-top:4px;flex-wrap:wrap}
+.seg{display:inline-flex;gap:2px;padding:3px;background:#e9eef5;border-radius:9px}
+.seg button{border:0;background:transparent;color:var(--muted);font-size:12.5px;min-height:30px;padding:4px 12px;border-radius:7px;white-space:nowrap}
+.seg button:hover{color:var(--ink);background:transparent}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:650;box-shadow:0 1px 2px rgba(15,23,42,.1)}
+
+/* Semantic Tags & Status */
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-line);white-space:nowrap}
+.tag.bad{background:var(--bad-bg);color:var(--bad);border-color:var(--bad-line)}
+.tag.wip{background:var(--primary-soft);color:var(--primary);border-color:var(--primary-line)}
+.tag.miss{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-line)}
+.code-pill{font-size:11px;font-weight:650;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 5px;letter-spacing:.02em}
+
+/* Panels & KPI Groups */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;min-width:0}
+.pad{padding:16px 20px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.domain{padding:14px 0 0;margin:0;overflow:hidden}
+.domain-head{display:flex;align-items:center;gap:8px;padding:0 16px 12px;border-bottom:1px solid var(--line)}
+.domain-icon{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:color-mix(in srgb,var(--tone) 10%,#fff);color:var(--tone)}
+.domain-head small{margin-left:auto}
+.domain-grid{display:grid;grid-template-columns:1fr 1fr}
+.kpi{display:flex;flex-direction:column;text-align:left;padding:14px 16px;border:0;border-radius:0;background:transparent;min-width:0;min-height:112px}
+.kpi+.kpi{border-left:1px solid var(--line)}
+.kpi:hover{background:var(--soft)}
+.kpi.hot{background:#fff7f7}
+.kpi.hot:hover{background:#fef2f2}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
+.kpi-label{font-size:12.5px;font-weight:550;color:var(--muted);line-height:1.3}
+.kpi-val-row{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:8px 0 6px;width:100%}
+.kpi-num{font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.1;color:var(--ink);white-space:nowrap}
+.kpi-num em{font-style:normal;font-size:13px;font-weight:500;color:var(--muted);margin-left:4px}
+.kpi-num.nodata{font-size:16px;font-weight:600;color:var(--warn);letter-spacing:0;line-height:1.6}
+.kpi.hot .kpi-num{color:var(--bad)}
+.kpi-sub{font-size:12px;color:var(--muted);margin-top:auto;line-height:1.35}
+.kpi-sub b{color:var(--ink-2);font-weight:600}
+.kpi.hot .kpi-sub b{color:var(--bad)}
+.spark{width:64px;height:24px;flex:none}
+.bar-track{width:54px;height:5px;border-radius:99px;background:#e2e8f0;overflow:hidden;flex:none;align-self:center}
+.bar-fill{display:block;height:100%;border-radius:99px}
+
+/* Alerts */
+.alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:12px;margin-bottom:16px}
+.alert{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 16px;background:var(--bad-bg);border:1px solid var(--bad-line);border-left:4px solid var(--bad);border-radius:var(--radius)}
+.alert.wip{background:var(--primary-soft);border-color:var(--primary-line);border-left-color:var(--primary)}
+.alert-body{min-width:0;flex:1 1 280px}
+.alert-body h3{margin:4px 0 2px;font-size:14px}
+.alert-body p{font-size:12.5px;color:var(--ink-2)}
+.alert-acts{display:flex;gap:8px;flex-wrap:wrap}
+.alert-acts button{font-size:12.5px;min-height:32px;padding:5px 11px}
+.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.primary:hover{background:#1e40af;border-color:#1e40af;color:#fff}
+.outside{margin:-6px 0 14px;font-size:12.5px;color:var(--muted)}
+.lost-banner{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:10px 14px;margin-bottom:16px;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:10px;color:#78350f;font-size:13px}
+.lost-banner .link{margin-left:auto}
+
+/* Charts + Data Health Split */
+.split{display:grid;grid-template-columns:1.75fr 1fr;gap:14px;margin-bottom:16px}
+.plot{display:flex;flex-direction:column;margin:0;padding:16px 20px 14px}
+.plot-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .plot .seg button{min-height:26px;padding:2px 10px;font-size:12px}
-.plot .graph{height:168px;margin:10px 0}
-.plot .foot{margin-top:auto;padding:7px 0 0}
-.donutbox{flex:1;min-height:178px}
-.donutbox li .dot{margin-right:9px}
-.plot .legend{margin-left:auto}
-.plot .tag{font-size:12px}
-.groups .pad{padding:15px 20px}
-.groups td{padding-top:7px;padding-bottom:7px}
-.groups th{padding-top:10px;padding-bottom:10px}
-.groups .link{color:var(--in)}
-.alerts{margin-bottom:16px}
-.title{padding:19px 0 16px}
-@media(max-width:1250px){
-.sample{display:none}
-.cap{font-size:12px;gap:6px}
-.card{padding:13px 10px}
-.sub{font-size:11.5px}
-.plots{grid-template-columns:minmax(0,1.75fr) minmax(350px,1fr)}
-header .wrap,.tabs{gap:9px}
-.ghost,.dh{padding:6px 10px}
-}
-@media(max-width:1110px){
-.cards{grid-template-columns:repeat(3,1fr)}
-.cap{font-size:13px}
-.card{padding:12px 16px}
-header .wrap{flex-wrap:wrap;padding-top:10px}
-.tabs{order:4;flex:1 0 100%;gap:15px}
-.tabs button{min-height:42px}
-.plot .legend{margin-left:0}
-.donutbox ul{min-width:120px}
-}
-@media(max-width:900px){
-.plots{grid-template-columns:1fr}
-.donutbox{min-height:190px}
-}
-@media(max-width:760px){
-.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.groups .pad{flex-wrap:wrap;gap:2px}
-.groups td{padding:0}
-.card{padding:12px 10px}
-.cap{min-height:30px;font-size:12px}
-.plot{padding:14px}
-.title .row{flex-wrap:wrap}
-.plot .graph{height:180px}
-.num{font-size:26px}
-.num em{font-size:12px}
-.sub{font-size:11.5px}
-}
-@media(max-width:600px){
-header .seg{order:2}
-.tabs{gap:4px}
-.tabs button{font-size:13px;gap:4px;padding:0}
-.donutbox{gap:12px;min-height:166px}
-.donutbox li{font-size:12px}
-.donutbox strong{font-size:14px}
-.logo{font-size:16px;gap:6px}
-.logo i{width:30px;height:30px}
-.ghost,.dh{font-size:12px;padding:6px 9px}
-.cap .icon{width:22px;height:22px}
-.spark{width:32%}
-}
-@media(max-width:365px){.cap .icon{display:none}.plot{padding:12px}.card{padding:10px 8px}.num{font-size:24px}.sub{font-size:11px}.donutbox{gap:7px}.donutbox li .dot{margin-right:4px}}
-.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.pair{padding:14px 0 15px;margin:0}
-.pair h2{display:flex;align-items:center;gap:8px;padding:0 16px;font-size:16px}
-.pair .icon{height:27px;width:27px;background:color-mix(in srgb,var(--tone) 9%,white);color:var(--tone);border-radius:8px}
-.pair>div{display:grid;grid-template-columns:1fr 1fr;margin-top:12px}
-.pair .card{padding:0 16px;border:0;border-radius:0;min-width:0}
-.pair .card+.card{border-left:1px solid var(--line)}
-.pair .card:hover{box-shadow:none;background:var(--soft)}
-.pair .value{margin:5px 0 3px}
-.pair .cap{min-height:auto;font-size:13px;font-weight:500;color:var(--muted)}
-.meter{width:29%;height:5px;border-radius:4px}
-@media(max-width:1180px){.pair .card{padding:0 10px}.pair .num{font-size:26px}.cards{gap:10px}.pair h2{padding:0 10px}.meter,.spark{display:none}}
-@media(max-width:940px){.cards{grid-template-columns:1fr}.pair{padding:10px 0}.pair .card,.pair h2{padding:0 15px}.pair>div{margin-top:7px}.meter,.spark{display:block}.pair .value{margin:2px 0}.pair .cap{font-size:13px}}
-@media(max-width:389px){.pair .card{padding:0 10px}.pair .num{font-size:24px}.meter{display:none}}
-#rules{padding:0;width:min(940px,96%);max-height:94dvh;border-radius:18px}
-#rules h2{font-size:23px}
-.ar-title{padding:14px 24px;border-bottom:1px solid var(--line);background:white;position:sticky;top:0;z-index:2}
-.ar-layout{display:grid;grid-template-columns:222px minmax(0,1fr)}
-.ar-layout aside{padding:20px 14px;background:var(--soft);border-right:1px solid var(--line)}
-.ar-layout aside h3{margin:0 10px 14px}
-.ar-layout aside button{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;padding:10px 12px}
-.ar-layout aside button small{display:block;margin-top:2px;font-weight:400}
-.ar-layout aside>small{display:block;margin:20px 10px}
-.ar-layout button[aria-pressed=true],.ar-layout aside button:hover{color:var(--in);border-color:#c8daff;background:#eaf1ff}
-.ar-main{padding:16px 24px 22px}
-.ar-main h3{margin:12px 0 5px}
-.ar-main>div:first-child h3{font-size:18px;margin:0}
-.ar-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 16px;margin:10px 0}
-.ar-fields label{font-size:13px;font-weight:550;color:#394d69;min-width:0}
-.ar-fields input,.ar-fields select,#scenario{display:block;width:100%;min-width:0;padding:7px 10px;border:1px solid #ccd8e9;border-radius:8px;background:#fff;font:inherit;font-size:14px;color:var(--ink);margin-top:3px;height:37px}
-.ar-fields select:disabled{background:var(--soft)}
-.ar-switch{color:var(--in);font-weight:600;display:flex;align-items:center;gap:5px}
-.ar-switch input{width:18px;height:18px;accent-color:var(--in)}
-.ar-note{font-size:13px;background:#edf4ff;color:#214a94;border-radius:8px;padding:9px 12px}
-.ar-main details{margin:12px 0;background:var(--soft);padding:12px;border-radius:10px}
-.ar-main summary{font-weight:600;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;border-top:2.5px solid}
+.legend i.ref{border-top:2px dashed #94a3b8}
+.legend i.block{width:9px;height:9px;border:0;border-radius:2px}
+.graph{position:relative;height:196px;margin:12px 0 10px;touch-action:pan-y}
+.graph svg{width:100%;height:100%;display:block}
+.hint{position:absolute;top:0;transform:translateX(-50%);pointer-events:none;background:#0f172a;color:#f8fafc;font-size:12px;padding:7px 10px;border-radius:8px;white-space:nowrap;z-index:3;box-shadow:0 6px 18px rgba(15,23,42,.22)}
+.cur{position:absolute;top:8px;bottom:28px;border-left:1px dashed #64748b;pointer-events:none}
+.plot-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+/* Data Health Card on Overview */
+.dh-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:0;flex:1}
+.dh-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.dh-list li:first-child{border-top:0}
+.dh-name{font-weight:600;font-size:13px;color:var(--ink)}
+.dh-desc{display:block;font-size:12px;color:var(--muted)}
+.dh-right{text-align:right;flex:none}
+.dh-time{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
+
+/* Tables */
+.scroll{overflow:auto;border-radius:0 0 var(--radius) var(--radius)}
+table{border-collapse:collapse;width:100%;text-align:right}
+th,td{padding:11px 14px;border-top:1px solid var(--line);font-size:13.5px}
+td{white-space:nowrap}
+th{background:var(--soft);color:var(--muted);font-size:12px;font-weight:600;line-height:1.35;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left;padding-left:20px}
+th:last-child,td:last-child{padding-right:20px}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#f1f5f9}
+tr.group{background:#f8fafc;font-weight:650}
+tr.warn{background:#fff7f7}
+tr.warn:hover{background:#fef2f2}
+.link{border:0;background:transparent;color:var(--primary);font-size:12.5px;font-weight:600;padding:3px 6px;min-height:28px;border-radius:6px;white-space:nowrap}
+.link:hover{background:var(--primary-soft);color:var(--primary)}
+td .link{text-align:left;color:var(--ink);font-size:13.5px;padding-left:0}
+td .link:hover{background:transparent;color:var(--primary)}
+tr.child .link{padding-left:16px;font-weight:500;color:var(--ink-2)}
+.sub-inline{display:block;font-size:11.5px;font-weight:450;color:var(--muted)}
+.val-sub{font-size:12px;color:var(--muted);font-weight:450;margin-left:4px}
+
+footer{padding:4px 0 28px;font-size:12px;color:var(--muted);line-height:1.6}
+
+/* Dialogs */
+dialog{border:1px solid var(--line);border-radius:14px;padding:22px;width:min(94%,580px);max-height:90vh;overflow:auto;color:var(--ink);box-shadow:0 20px 60px rgba(15,23,42,.25)}
+dialog::backdrop{background:rgba(15,23,42,.48)}
+dialog h2{font-size:18px;outline:0}
+dialog h3{margin:16px 0 6px;font-size:13.5px;color:var(--ink)}
+dialog p{margin:10px 0;color:var(--ink-2);font-size:13.5px}
+.item{padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.item span{color:var(--muted)}
+.item b{text-align:right;font-weight:600;color:var(--ink)}
+.wide{width:100%;margin-top:14px;min-height:38px}
+.close{font-size:18px;line-height:1;padding:4px 10px;min-height:32px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Alert Rules Dialog */
+#rules{padding:0;width:min(960px,96%);max-height:92dvh;border-radius:14px}
+.ar-title{padding:14px 22px;border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0;z-index:2}
+.ar-layout{display:grid;grid-template-columns:236px minmax(0,1fr)}
+.ar-layout aside{padding:16px 12px;background:var(--soft);border-right:1px solid var(--line)}
+.ar-layout aside h3{margin:0 8px 10px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.ar-layout aside button{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;padding:9px 10px;margin-bottom:3px}
+.ar-layout aside button small{display:block;margin-top:1px;font-weight:400;font-size:11.5px}
+.ar-layout aside button[aria-pressed=true],.ar-layout aside button:hover{color:var(--primary);border-color:var(--primary-line);background:var(--primary-soft)}
+.ar-layout aside>small{display:block;margin:14px 8px 0;line-height:1.45}
+.ar-main{padding:16px 22px 22px}
+.ar-main h3{margin:14px 0 6px}
+.ar-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:10px 0}
+.ar-fields label{font-size:12.5px;font-weight:550;color:var(--ink-2);min-width:0}
+.ar-fields input,.ar-fields select{display:block;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line-strong);border-radius:8px;background:#fff;font-size:13.5px;color:var(--ink);margin-top:4px;height:36px}
+.ar-fields select:disabled{background:var(--soft);color:var(--muted)}
+.ar-switch{color:var(--primary);font-weight:600;display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.ar-switch input{width:16px;height:16px;accent-color:var(--primary)}
+.ar-note{font-size:12.5px;background:var(--primary-soft);color:#1e3a8a;border:1px solid var(--primary-line);border-radius:8px;padding:9px 12px}
+.ar-main details{margin:12px 0;background:var(--soft);border:1px solid var(--line);padding:12px;border-radius:10px}
+.ar-main summary{font-weight:600;font-size:13px;cursor:pointer}
 .ar-main details .ar-fields{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
-#ar-preview,#ar-msg{font-size:13px}
-#ar-msg{font-weight:600;color:#804000}
-.ar-actions{margin:10px 0;justify-content:flex-end;flex-wrap:wrap;gap:6px}
+#ar-preview,#ar-msg{font-size:13px;margin-top:8px}
+#ar-msg{font-weight:600;color:var(--warn)}
+.ar-actions{margin:12px 0 8px;justify-content:flex-end;flex-wrap:wrap;gap:8px}
 .ar-actions button:first-child{margin-right:auto}
 .ar-profiles{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-.ar-profiles button{font-size:12px;min-height:30px;padding:4px 10px}
-#scenario{width:auto;font-size:13px;margin:0}
-.scenarios{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-#settingsBtn{display:flex;gap:5px;align-items:center;font-size:13px}
-@media(max-width:1290px){.sample,#settingsBtn span{display:none}}
-@media(max-width:820px){.ar-layout{display:block}.ar-layout aside{padding:10px;display:flex;overflow:auto}.ar-layout aside button{width:auto;white-space:nowrap}.ar-layout aside>small,.ar-layout aside h3{display:none}.ar-main{padding:14px}.ar-main details .ar-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.ar-title{padding:10px 16px}.scenarios{justify-content:flex-start}.ar-main>div:first-child{flex-wrap:wrap}}
-@media(max-width:600px){#settingsBtn{padding:6px}header .wrap{gap:5px}header .row{gap:5px}header .logo{font-size:14px}.ar-actions button{padding:7px;font-size:13px}.ar-main>div:first-child h3{font-size:16px}.ar-fields{gap:8px}.ar-fields input{padding:4px}.ar-layout aside button{font-size:13px;padding:6px}}
-@media(max-width:820px){.ar-layout aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.ar-layout aside button{font-size:12px;white-space:normal;padding:6px 8px}.ar-layout aside button small{display:none}}
-@media(min-width:1111px) and (max-width:1180px){.ghost span:not(.badge){display:none}}
-</style></head>
-<body>
-<header><div class="wrap between"><div class="row"><div class="logo"><i><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 11v3m4-7v10m5-14v18m5-13v9m4-7v4"/></svg></i>CCH<span>Monitor</span></div><div class="sample">Dữ liệu mẫu</div></div>
-<div class="tabs" role="tablist" aria-label="Màn hình giám sát" id="tabs"></div>
-<div class="row"><button id="settingsBtn" title="Settings → Alert Rules" aria-label="Settings → Alert Rules" onclick="openRules()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h5m5 0h8M3 18h9m5 0h4M3 12h1m5 0h12"/><circle cx="10.5" cy="6" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="14.5" cy="18" r="2.5"/></svg><span>Settings</span></button><button class="dh" data-act="sources" id="src"></button><button class="ghost" data-act="alerts" aria-label="Danh sách cảnh báo" id="bell"></button></div>
-<div class="seg" role="group" aria-label="Kịch bản mẫu"><button id="good" data-act="mode:0">Bình thường</button><button id="bad" data-act="mode:1">Có sự cố</button></div></div></header>
-<main class="wrap"><div class="between title"><div><div class="row"><h1 id="h1"></h1><span id="health"></span></div><small>21/12/2026 · Lũy kế 08:00–14:00 (GMT+7)</small></div>
-<div class="scenarios"><select id="scenario" aria-label="Chọn sự cố mẫu"><option value="base">Logout và lỗi gọi ra</option><option value="drop">Inbound giảm</option><option value="zero">Mất cuộc vào</option><option value="disc">Agent mất kết nối</option><option value="feed">Nguồn Agent dừng</option><option value="stale">Nguồn Agent trễ</option></select><div class="seg" role="group" aria-label="Lọc theo nhóm" id="filter"></div></div></div>
-<div id="view" role="tabpanel"></div>
-<footer>Dữ liệu giả lập · Tiếp nhận tính trên tổng lượt vào. Tỷ lệ kết nối = lượt khách bắt máy / tổng phiên gọi ra.</footer></main>
-<div class="sr" id="live" aria-live="polite"></div>
-<dialog id="rules" aria-label="Settings → Alert Rules"></dialog><dialog id="dlg" aria-labelledby="dt"><div class="between"><h2 id="dt" tabindex="-1"></h2><button class="close" aria-label="Đóng" data-act="close">×</button></div><div id="body"></div></dialog>
-<script>
-const $=id=>document.getElementById(id),sum=a=>a.reduce((x,y)=>x+y,0),fmt=n=>n.toLocaleString('vi-VN'),pct=n=>Number.isFinite(n)?n.toFixed(1).replace('.',',')+'%':'—',ratio=(a,b)=>b?100*a/b:NaN,p2=n=>String(n).padStart(2,'0'),clock=i=>p2(8+Math.floor(i/2))+':'+(i%2?'30':'00');
-const PH='M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z';
-const P={in:PH+'M16 2v6h6M22 2l-6 6',out:PH+'M22 8V2h-6M16 8l6-6',grid:'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',agent:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M16 11l2 2 4-4',bell:'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4'};
-const icon=(k,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[k]}"/></svg>`;
+.ar-profiles button{font-size:12px;min-height:28px;padding:4px 10px}
 
-/* ===== DỮ LIỆU MẪU DÙNG CHUNG ===== */
-// v/r = lượt vào trong ca / cùng kỳ; a = [READY, IN_CALL, NOT_READY]; open = cuộc chưa kết thúc lúc 14:00.
-// s = [vào, trả lời, nhỡ] từ 13:55 đến 14:00. base.a cũng là mẫu giả định cho số agent login đầu cửa sổ 5 phút.
-const base=[
-{n:'Hotline A',q:'Thuốc',v:[45,62,58,71,83,78,95,81,66,79,88,84],r:[42,53,59,61,74,73,82,74,68,70,78,80],a:[11,15,4],miss:21,open:3,s:[14,10,1],logout:0},
-{n:'Hotline B',q:'Vắc xin',v:[26,31,38,34,48,43,52,49,34,38,45,42],r:[21,29,32,37,40,43,47,40,37,35,38,41],a:[7,10,3],miss:13,open:2,s:[7,4,1],logout:0},
-{n:'Hotline C',q:'Xét nghiệm',v:[12,16,14,23,25,21,27,20,19,24,22,26],r:[13,16,18,20,21,19,23,21,16,19,24,22],a:[4,5,1],miss:7,open:1,s:[4,3,0],logout:0}];
-const badA={a:[2,12,4],miss:48,open:18,s:[26,3,5],logout:12};
-// Gọi ra. m = tỷ trọng mẫu [bắt máy, không nghe/bận, lỗi kỹ thuật], phần còn lại chưa xác định.
-const lines=[
-{g:0,n:'T-01',v:[24,31,30,34,36,29,27,33,35,38,36,34],r:[23,29,31,33,34,30,28,32,33,36,35,34],m:[64,30,2]},
-{g:0,n:'T-02',v:[14,18,19,21,22,17,16,20,21,22,20,21],r:[15,17,18,20,21,18,17,19,20,21,21,20],m:[61,33,2]},
-{g:1,n:'V-01',v:[18,22,24,26,25,20,18,23,25,26,24,25],r:[17,21,23,24,25,21,19,22,24,25,24,24],m:[58,36,2]},
-{g:1,n:'V-02',v:[22,30,34,38,36,28,24,32,38,40,38,42],r:[21,28,33,35,35,29,26,31,35,38,37,39],m:[60,34,2]},
-{g:2,n:'X-01',v:[10,13,14,16,15,12,11,14,15,16,15,16],r:[11,12,14,15,15,13,12,13,14,15,15,15],m:[66,28,2]},
-{g:2,n:'X-02',v:[6,8,9,11,10,8,7,9,10,11,10,12],r:[7,8,9,10,10,9,8,9,9,10,10,11],m:[63,31,2]}];
-const BADLINE=3;
-// Sinh bản ghi RSA và Telco: có dòng trùng SessionId và dòng thiếu SessionId, sau đó mới đếm phân biệt.
-function build(inc){
- const raw=[];
- lines.forEach((l,li)=>{let k=0;l.v.forEach((n,i)=>{for(let j=0;j<n;j++,k++){
-  const t=i*30+30*(j+.5)/n,p=(k*37+li*11)%100,m=l.m;let o=p<m[0]?'ans':p<m[0]+m[1]?'no':p<m[0]+m[1]+m[2]?'tech':'unk';
-  if(inc&&li===BADLINE&&t>=350){const x=(j-Math.ceil(n*2/3))%7;o=x===3?'unk':x===6?'ans':'tech'}
-  const row={sid:'S-'+l.n+'-'+String(k+1).padStart(4,'0'),li,t,o};
-  if(k%12===5)raw.push({...row,o:'unk'});
-  raw.push(row);
-  if(k%90===44)raw.push({...row,sid:null});
- }})});
- const has=raw.filter(x=>x.sid),ses=[...new Map(has.map(x=>[x.sid,x])).values()];
- return {raw:raw.length,noid:raw.length-has.length,dup:has.length-ses.length,ses};
+@media(max-width:1120px){
+  .kpis{grid-template-columns:1fr}
+  .split{grid-template-columns:1fr}
 }
-const store=[build(false),build(true)];
+@media(max-width:860px){
+  header .wrap{flex-wrap:wrap;padding:8px 0}
+  .tabs{order:3;width:100%;height:44px;border-top:1px solid var(--line)}
+  .tabs button{min-height:44px}
+  .ar-layout{display:block}
+  .ar-layout aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;border-right:0;border-bottom:1px solid var(--line)}
+  .ar-layout aside h3,.ar-layout aside>small,.ar-layout aside button small{display:none}
+  .ar-main details .ar-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+  .scroll{overflow:visible}table,tbody{display:block}thead{display:none}
+  tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;padding:12px 16px;border-top:1px solid var(--line)}
+  td,td:first-child,td:last-child{display:flex;align-items:center;justify-content:space-between;padding:0;border:0;white-space:normal;text-align:right}
+  td:first-child{grid-area:1/1}td:last-child{grid-area:1/2;justify-content:flex-end}
+  td:not(:first-child):not(:last-child)::before{content:attr(data-label);font-size:12px;color:var(--muted);text-align:left;padding-right:8px}
+  .util span:not(.badge){display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="simbar" role="region" aria-label="Thanh điều khiển mô phỏng prototype">
+  <div class="wrap">
+    <span class="sim-tag">Prototype · Dữ liệu giả lập Pilot Ecom</span>
+    <div class="sim-controls">
+      <div class="sim-seg" role="group" aria-label="Trạng thái mô phỏng">
+        <button id="good" data-act="mode:0">Bình thường</button>
+        <button id="bad" data-act="mode:1">Có sự cố</button>
+      </div>
+      <select id="scenario" aria-label="Kịch bản sự cố mô phỏng">
+        <option value="base">SC-02 Logout đồng loạt &amp; SC-03 Lỗi Outbound</option>
+        <option value="drop">IN04 · Inbound giảm bất thường</option>
+        <option value="zero">IN01 · Mất hoàn toàn cuộc gọi vào</option>
+        <option value="disc">AG04 · Agent mất kết nối hàng loạt</option>
+        <option value="feed">D03 · Nguồn Agent ngừng phản hồi</option>
+        <option value="stale">D03 · Nguồn Agent cập nhật trễ</option>
+      </select>
+      <button class="sim-btn" id="simFeedBtn" data-act="loseToggle">Giả lập mất nguồn Agent</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <i class="brand-mark"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 11v3m4-7v10m5-14v18m5-13v9m4-7v4"/></svg></i>
+      CCH <span>Call Monitor</span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Màn hình giám sát" id="tabs"></nav>
+    <div class="util">
+      <button class="dh" data-act="sources" id="src"></button>
+      <button data-act="alerts" aria-label="Danh sách cảnh báo" id="bell"></button>
+      <button id="settingsBtn" title="Cấu hình ngưỡng cảnh báo" aria-label="Alert Rules" onclick="openRules()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h5m5 0h8M3 18h9m5 0h4M3 12h1m5 0h12"/><circle cx="10.5" cy="6" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="14.5" cy="18" r="2.5"/></svg>
+        <span>Alert Rules</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <div class="row">
+        <h1 id="h1"></h1>
+        <span id="health"></span>
+      </div>
+      <div class="page-meta">
+        <small>Tenant: <b>Ecom</b> · Ca trực 21/12/2026 · Lũy kế 08:00–14:00 (GMT+7)</small>
+        <small>·</small>
+        <small>Nền so sánh (B): Trung vị 4 kỳ hợp lệ cùng thứ &amp; khung giờ</small>
+      </div>
+    </div>
+    <div class="seg" role="group" aria-label="Lọc theo nhóm nghiệp vụ" id="filter"></div>
+  </div>
+
+  <div id="view" role="tabpanel"></div>
+
+  <footer>
+    <b>Quy ước hiển thị MVP:</b> Inbound Volume (IN01) đếm lượt gốc vào DID gồm cả cúp ở IVR; Inbound Answer Rate (IN02) tính trên toàn bộ lượt vào kể cả cuộc đang chờ. Outbound Volume (OB01) hợp nhất OUTBOUND &amp; OUTBOUND_MISSCALL theo SessionId; Outbound Technical Failure Rate (OB03) chỉ tính phiên lỗi kỹ thuật đã xác minh theo mã lỗi và chặng CUSTOMER. Thiếu nguồn hiển thị “Chưa đủ dữ liệu”; mẫu số bằng 0 hiển thị “—”.
+  </footer>
+</main>
+
+<div class="sr" id="live" aria-live="polite"></div>
+<dialog id="rules" aria-label="Cấu hình Alert Rules"></dialog>
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="between">
+    <h2 id="dt" tabindex="-1"></h2>
+    <button class="close" aria-label="Đóng" data-act="close">×</button>
+  </div>
+  <div id="body"></div>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id),
+      sum=a=>a.reduce((x,y)=>x+y,0),
+      fmt=n=>n.toLocaleString('vi-VN'),
+      pct=n=>Number.isFinite(n)?n.toFixed(1).replace('.',',')+'%':'—',
+      ratio=(a,b)=>b?100*a/b:NaN,
+      p2=n=>String(n).padStart(2,'0'),
+      clock=i=>p2(8+Math.floor(i/2))+':'+(i%2?'30':'00');
+
+const PH='M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z';
+const P={
+  in:PH+'M16 2v6h6M22 2l-6 6',
+  out:PH+'M22 8V2h-6M16 8l6-6',
+  grid:'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',
+  agent:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M16 11l2 2 4-4',
+  bell:'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4'
+};
+const icon=(k,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[k]}"/></svg>`;
+
+/* ===== DỮ LIỆU MÔ PHỎNG KHỚP BẢNG BUSINESS SOLUTION (14:00) ===== */
+// Inbound: tổng 1.619 lượt (+9,0% so với nền 1.485); trả lời 1.572 (97,1%) bình thường, 1.530 (94,5%) khi SC-02.
+// a = [READY, IN_CALL, NOT_READY] tại 14:00 (tổng login đầu cửa sổ 5p = sum(base[i].a) = 60).
+// s = [vào, trả lời, nhỡ] trong 5 phút gần nhất (13:55–14:00).
+// w15 = [nền 15p (B), thực tế 15p, số phút duy trì liên tục].
+const base=[
+  {n:'Hotline A',q:'Thuốc',v:[45,62,58,71,83,78,95,81,66,79,88,84],r:[42,53,59,61,74,73,82,74,68,70,78,80],a:[11,15,4],miss:21,open:3,s:[14,10,1],logout:0,disc:0,w15:[40,42,0]},
+  {n:'Hotline B',q:'Vắc xin',v:[26,31,38,34,48,43,52,49,34,38,45,42],r:[21,29,32,37,40,43,47,40,37,35,38,41],a:[7,10,3],miss:13,open:2,s:[7,4,1],logout:0,disc:0,w15:[21,21,0]},
+  {n:'Hotline C',q:'Xét nghiệm',v:[12,16,14,23,25,21,27,20,19,24,22,26],r:[13,16,18,20,21,19,23,21,16,19,24,22],a:[4,5,1],miss:7,open:1,s:[4,3,0],logout:0,disc:0,w15:[11,13,0]}
+];
+const badA={a:[2,12,4],miss:48,open:18,s:[26,3,5],logout:12};
+
+// Outbound: tổng 1.574 phiên (+2,5% so với nền 1.535).
+// Bình thường: 32 phiên lỗi kỹ thuật xác minh (2,0%). Sự cố SC-03 (V-02): +10 lỗi trong 10 phút cuối -> 42/1.574 (2,7%), V-02 10p = 10/14 (71,4%), 5p = 5/7 (71,4%).
+const lines=[
+  {g:0,n:'T-01',v:[24,31,30,34,36,29,27,33,35,38,36,34],r:[23,29,31,33,34,30,28,32,33,36,35,34],techTarget:8},
+  {g:0,n:'T-02',v:[14,18,19,21,22,17,16,20,21,22,20,21],r:[15,17,18,20,21,18,17,19,20,21,21,20],techTarget:4},
+  {g:1,n:'V-01',v:[18,22,24,26,25,20,18,23,25,26,24,25],r:[17,21,23,24,25,21,19,22,24,25,24,24],techTarget:6},
+  {g:1,n:'V-02',v:[22,30,34,38,36,28,24,32,38,40,38,42],r:[21,28,33,35,35,29,26,31,35,38,37,39],techTarget:8},
+  {g:2,n:'X-01',v:[10,13,14,16,15,12,11,14,15,16,15,16],r:[11,12,14,15,15,13,12,13,14,15,15,15],techTarget:4},
+  {g:2,n:'X-02',v:[6,8,9,11,10,8,7,9,10,11,10,12],r:[7,8,9,10,10,9,8,9,9,10,10,11],techTarget:2}
+];
+const BADLINE=3; // V-02
+
+// Sinh tập phiên Outbound (RSA + Telco) có bản trùng SessionId và bản thiếu SessionId, rồi khử trùng theo SessionId.
+function buildOutbound(inc){
+  const raw=[];
+  lines.forEach((l,li)=>{
+    const total=sum(l.v);
+    // Chọn đều vị trí lỗi nền trong 08:00–13:50 để tổng bình thường = đúng 32 lỗi (2,0%).
+    const techSet=new Set();
+    for(let idx=0;idx<l.techTarget;idx++) techSet.add(Math.floor((idx+.5)*(total-16)/l.techTarget));
+    let k=0;
+    l.v.forEach((n,i)=>{
+      for(let j=0;j<n;j++,k++){
+        const t=i*30+30*(j+.5)/n; // phút từ 08:00 (0..360)
+        let o=techSet.has(k)?'tech':(k%19===0?'unk':'ok');
+        // Khi có sự cố SC-03 trên V-02: 14 phiên cuối (t >= 350, gồm 7 phiên 13:50–13:55 và 7 phiên 13:55–14:00) có 10 lỗi (5 lỗi mỗi nửa).
+        if(inc && li===BADLINE && t>=350){
+          const pos=j-(n-14); // 0..13
+          const inHalf=pos%7;
+          o=inHalf<5?'tech':(inHalf===5?'unk':'ok');
+        }
+        const row={sid:'S-'+l.n+'-'+String(k+1).padStart(4,'0'),li,t,o};
+        if(k%12===5) raw.push({...row,o:'unk'}); // bản ghi RSA/Telco trùng SessionId
+        raw.push(row);
+        if(k%90===44) raw.push({...row,sid:null}); // bản ghi thiếu SessionId
+      }
+    });
+  });
+  const valid=raw.filter(x=>x.sid);
+  const ses=[...new Map(valid.map(x=>[x.sid,x])).values()];
+  return {raw:raw.length,noid:raw.length-valid.length,dup:valid.length-ses.length,ses};
+}
+const store=[buildOutbound(false),buildOutbound(true)];
+
 function inStat(list){
- const add=k=>list[0][k].map((_,i)=>sum(list.map(x=>x[k][i]))),v=add('v'),r=add('r'),calls=sum(v),ans=calls-sum(list.map(x=>x.miss+x.open));
- return {v,r,a:add('a'),s:add('s'),calls,ans,rate:ratio(ans,calls),delta:100*(calls/sum(r)-1),logout:sum(list.map(x=>x.logout))};
+  const add=k=>list[0][k].map((_,i)=>sum(list.map(x=>x[k][i]))),
+        v=add('v'),r=add('r'),calls=sum(v),
+        ans=calls-sum(list.map(x=>x.miss+x.open)),
+        startLogin=sum(list.map(x=>x.startLogin)),
+        logout=sum(list.map(x=>x.logout)),
+        disc=sum(list.map(x=>x.disc));
+  return {
+    v,r,a:add('a'),s:add('s'),calls,ans,
+    rate:ratio(ans,calls),
+    delta:100*(calls/sum(r)-1),
+    startLogin,logout,logoutRate:ratio(logout,startLogin),
+    disc,discRate:ratio(disc,startLogin)
+  };
 }
 const tally=a=>{
- const tech=a.filter(x=>x.o==='tech').length,answered=a.filter(x=>x.o==='ans').length;
- return {n:a.length,tech,answered,unk:a.filter(x=>x.o==='unk').length,rate:ratio(answered,a.length)};
+  const tech=a.filter(x=>x.o==='tech').length,
+        unk=a.filter(x=>x.o==='unk').length;
+  return {n:a.length,tech,unk,failRate:ratio(tech,a.length)};
 };
 function outStat(ids){
- const ses=store[+(st.inc&&demo==='base')].ses.filter(x=>ids.includes(x.li)),slot=f=>Array.from({length:12},(_,i)=>ses.filter(x=>Math.floor(x.t/30)===i&&f(x)).length),r=lines[0].r.map((_,i)=>sum(ids.map(j=>lines[j].r[i])));
- return {...tally(ses),five:tally(ses.filter(x=>x.t>=355)),ten:tally(ses.filter(x=>x.t>=350)),v:slot(()=>true),av:slot(x=>x.o==='ans'),r,delta:100*(ses.length/sum(r)-1)};
+  const ses=store[+(st.inc && demo==='base')].ses.filter(x=>ids.includes(x.li));
+  const slot=f=>Array.from({length:12},(_,i)=>ses.filter(x=>Math.floor(x.t/30)===i && f(x)).length);
+  const r=lines[0].r.map((_,i)=>sum(ids.map(j=>lines[j].r[i])));
+  return {
+    ...tally(ses),
+    five:tally(ses.filter(x=>x.t>=355)),
+    ten:tally(ses.filter(x=>x.t>=350)),
+    v:slot(()=>true),
+    tv:slot(x=>x.o==='tech'),
+    r,
+    delta:100*(ses.length/sum(r)-1)
+  };
 }
-/* ===== TRẠNG THÁI ===== */
-const TABS={overview:['Overview','grid','Giám sát tổng đài'],inbound:['Inbound','in','Gọi vào'],outbound:['Outbound','out','Gọi ra']};
-const st={tab:'overview',plot:'in',inc:false,g:-1,lost:false},taken=new Set();
-let rows,charts={},lastAct;
-const gids=g=>lines.map((_,i)=>i).filter(i=>g<0||lines[i].g===g),inScope=g=>g<0||st.g<0||st.g===g,name=()=>st.g<0?'Tất cả nhóm':base[st.g].q;
-const picked=()=>rows.map((x,i)=>({x,i})).filter(z=>inScope(z.i)),startOf=i=>sum(base[i].a);
-// Rule definitions: label, initial value, min, max, precision.
-const RULES={
- drop:['Inbound giảm','15 phút',['Giảm tối thiểu (%)',30,1,100,.1],['Hụt ít nhất (lượt)',10,1,10000],['Nền tối thiểu (lượt)',34,1,10000],['Duy trì (phút)',5,1,60]],
- zero:['Không có cuộc vào','5 phút',['Nền tối thiểu (lượt)',10,1,10000]],
- out:['Lỗi kỹ thuật gọi ra','10 phút',['Tỷ lệ tối thiểu (%)',10,0,100,.1],['Hệ số nhân nền',3,0,100,.1],['Số lỗi tối thiểu',5,1,10000],['Số phiên tối thiểu',10,1,10000]],
- logout:['Logout đồng loạt','5 phút',['Tỷ lệ tối thiểu (%)',20,1,100,.1],['Ít nhất (người)',5,1,10000]],
- disc:['Mất kết nối','5 phút',['Tỷ lệ tối thiểu (%)',10,1,100,.1],['Ít nhất (người)',3,1,10000]],
- feed:['Nguồn gián đoạn','Kiểm tra mỗi phút',['Số lần thất bại liên tiếp',2,1,60],['Tuổi dữ liệu (phút)',3,1,120],['Hệ số nhân P95',3,1,100,.1]]
+
+/* ===== TRẠNG THÁI ỨNG DỤNG ===== */
+const TABS={
+  overview:['Overview','grid','Giám sát tổng đài'],
+  inbound:['Inbound','in','Giám sát Inbound'],
+  outbound:['Outbound','out','Giám sát Outbound']
 };
-const kinds=Object.keys(RULES), defaults=k=>({k,g:-1,h:'',from:'00:00',to:'00:00',on:true,v:RULES[k].slice(2).map(x=>x[1])});
+const st={tab:'overview',plot:'in',inc:false,g:-1,lost:false};
+const taken=new Set();
+let rows=[],charts={},lastAct,demo='base';
+const gids=g=>lines.map((_,i)=>i).filter(i=>g<0||lines[i].g===g);
+const inScope=g=>g<0||st.g<0||st.g===g;
+const scopeLabel=()=>st.g<0?'Tất cả nhóm':base[st.g].q;
+const picked=()=>rows.map((x,i)=>({x,i})).filter(z=>inScope(z.i));
+
+/* ===== CẤU HÌNH ALERT RULES (KHỚP METRIC DICTIONARY) ===== */
+const RULES={
+  drop:['IN04 · Inbound giảm bất thường','Cửa sổ 15 phút',['Giảm tối thiểu (%)',30,1,100,.1],['Hụt tối thiểu (lượt)',10,1,10000],['Nền B tối thiểu (lượt)',34,1,10000],['Duy trì liên tục (phút)',5,1,60]],
+  zero:['IN01 · Mất cuộc gọi vào','Cửa sổ 5 phút',['Nền B tối thiểu (lượt)',10,1,10000]],
+  out:['OB03 · Lỗi kỹ thuật Outbound','Cửa sổ 10 phút',['Tỷ lệ tối thiểu (%)',10,0,100,.1],['Hệ số nhân nền B',3,0,100,.1],['Số phiên lỗi tối thiểu',5,1,10000],['Tổng phiên tối thiểu',10,1,10000]],
+  logout:['AG03 · Logout ngoài lịch đồng loạt','Cửa sổ 5 phút',['Tỷ lệ tối thiểu (%)',20,1,100,.1],['Số agent tối thiểu',5,1,10000]],
+  disc:['AG04 · Agent mất kết nối','Cửa sổ 5 phút',['Tỷ lệ tối thiểu (%)',10,1,100,.1],['Số agent tối thiểu',3,1,10000]],
+  feed:['D03 · Nguồn dữ liệu gián đoạn','Kiểm tra mỗi phút',['Lần kiểm tra lỗi liên tiếp',2,1,60],['Tuổi dữ liệu tối đa (phút)',3,1,120],['Hệ số nhân P95',3,1,100,.1]]
+};
+const kinds=Object.keys(RULES);
+const defaults=k=>({k,g:-1,h:'',from:'00:00',to:'00:00',on:true,v:RULES[k].slice(2).map(x=>x[1])});
 const endpoints=(k,g)=>k==='out'?lines.filter(x=>g<0||x.g===g).map(x=>x.n):base.filter((_,i)=>g<0||i===g).map(x=>x.n);
 const allDay=r=>r.from===r.to, hours=r=>allDay(r)?'Cả ngày':r.from+'–'+r.to;
 const activeAt=(r,t)=>allDay(r)||(r.from<r.to?t>=r.from&&t<r.to:t>=r.from||t<r.to);
 const scopeName=r=>[r.g<0?'Tất cả nhóm':base[r.g].q,r.h,hours(r)].filter(Boolean).join(' · ');
-const rulesKey='cch.monitor.alert-rules.1';
+const rulesKey='cch.monitor.alert-rules.2';
 let configs=[],volatile=false;
 const validRule=r=>kinds.includes(r.k)&&[-1,0,1,2].includes(r.g)&&typeof r.on==='boolean'&&(r.h===''||r.g>=0&&endpoints(r.k,r.g).includes(r.h))&&[r.from,r.to].every(t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t))&&Array.isArray(r.v)&&r.v.length===RULES[r.k].length-2&&r.v.every((n,i)=>{const f=RULES[r.k][i+2];return Number.isFinite(n)&&n>=f[2]&&n<=f[3]});
 try{configs=JSON.parse(localStorage.getItem(rulesKey)||'[]').filter(validRule)}catch{volatile=true}
 const scopeRank=r=>(r.h?4:r.g>=0?2:0)+(allDay(r)?0:1);
 function resolveRule(k,g,h,t='14:00',set=configs){
- return set.reduce((win,r)=>r.k===k&&(r.g<0||r.g===g)&&(!r.h||r.h===h)&&activeAt(r,t)&&scopeRank(r)>=scopeRank(win)?r:win,defaults(k));
+  return set.reduce((win,r)=>r.k===k&&(r.g<0||r.g===g)&&(!r.h||r.h===h)&&activeAt(r,t)&&scopeRank(r)>=scopeRank(win)?r:win,defaults(k));
 }
 const cases={
- drop:[['Nền 15 phút','Lượt hiện tại','Phút liên tục đạt'],[50,28,5]],
- zero:[['Nền 5 phút','Lượt hiện tại'],[14,0]],
- out:[['Phiên gọi ra','Phiên lỗi','Nền lỗi (%)'],[14,10,2]],
- logout:[['Login đầu kỳ','Logout ngoài lịch'],[30,12]],
- disc:[['Login đầu kỳ','Mất kết nối'],[20,3]],
- feed:[['Lần kiểm tra thất bại','Tuổi dữ liệu (phút)','P95 khoảng cách (phút)'],[2,1,1]]
+  drop:[['Nền B (15 phút)','Thực tế (15 phút)','Phút duy trì'],[49,28,5]],
+  zero:[['Nền B (5 phút)','Thực tế (5 phút)'],[14,0]],
+  out:[['Tổng phiên (10p)','Phiên lỗi xác minh','Nền lỗi B (%)'],[14,10,2]],
+  logout:[['Login đầu cửa sổ','Logout ngoài lịch'],[30,12]],
+  disc:[['Login đầu cửa sổ','Agent mất kết nối'],[20,3]],
+  feed:[['Lần kiểm tra lỗi','Tuổi dữ liệu (phút)','P95 khoảng cách (phút)'],[2,1,1]]
 };
 function evaluateRule(r,[n,x,y]){
- const [a,b,c,d]=r.v;
- if(!r.on)return [false,'Đã tắt quy tắc'];
- if(r.k==='feed'){
-  const limit=Math.max(b,c*y);
-  return [n>=a||y>0&&x>limit,n+' lần thất bại (ngưỡng '+a+')'+(y>0?' · Tuổi '+x+' phút (ngưỡng > '+Number(limit.toFixed(2))+')':' · Chưa đủ nền P95')];
- }
- if(!n)return [false,'Chưa đủ mẫu số hoặc nền'];
- if(r.k==='zero')return [x===0&&n>=a,x+' lượt vào · Nền '+n+' (tối thiểu '+a+')'];
- if(r.k==='drop')return [n>=c&&(n-x)*100>=a*n&&n-x>=b&&y>=d,'Nền '+n+' · Hiện tại '+x+' · Giảm '+pct(ratio(n-x,n))+' trong '+y+' phút'];
- const rate=ratio(x,n);
- if(r.k==='out'){
-  const floor=Math.max(a,b*y);
-  return [n>=d&&x>=c&&rate>=floor,x+'/'+n+' phiên lỗi · '+pct(rate)+' · Ngưỡng '+pct(floor)];
- }
- return [rate>=a&&x>=b,x+'/'+n+' người · '+pct(rate)+' (ngưỡng '+a+'%, ≥ '+b+' người)'];
+  const [a,b,c,d]=r.v;
+  if(!r.on) return [false,'Quy tắc đang tắt'];
+  if(r.k==='feed'){
+    const limit=Math.max(b,c*y);
+    return [n>=a||(y>0&&x>limit), n+' lần lỗi liên tiếp (ngưỡng ≥ '+a+')'+(y>0?' · Tuổi dữ liệu '+x+' phút (ngưỡng > '+Number(limit.toFixed(2))+'p)':' · Chưa đủ nền P95')];
+  }
+  if(!n) return [false,'Mẫu số / nền bằng 0'];
+  if(r.k==='zero') return [x===0&&n>=a, x+' lượt vào · Nền B = '+n+' (yêu cầu ≥ '+a+')'];
+  if(r.k==='drop') return [n>=c&&(n-x)*100>=a*n&&(n-x)>=b&&y>=d, 'Nền B = '+n+' · Hiện tại '+x+' · Giảm '+pct(ratio(n-x,n))+' ('+(n-x)+' lượt) trong '+y+' phút'];
+  const rate=ratio(x,n);
+  if(r.k==='out'){
+    const floor=Math.max(a,b*y);
+    return [n>=d&&x>=c&&rate>=floor, x+'/'+n+' phiên lỗi ('+pct(rate)+') · Ngưỡng ≥ '+pct(floor)];
+  }
+  return [rate>=a&&x>=b, x+'/'+n+' agent ('+pct(rate)+') · Ngưỡng ≥ '+a+'% và ≥ '+b+' người'];
 }
 function describe(r){
- const [a,b,c,d]=r.v;
- return ({drop:'Giảm ≥ '+a+'% và ≥ '+b+' lượt trong '+d+' phút liên tục, nền ≥ '+c+' lượt',zero:'0 lượt trong 5 phút khi nền ≥ '+a+' và PBX còn cập nhật',out:'≥ '+c+' lỗi trên ít nhất '+d+' phiên, tỷ lệ ≥ mức lớn hơn giữa '+a+'% và '+b+' lần nền',logout:'≥ '+a+'% và ≥ '+b+' người ngoài lịch',disc:'≥ '+a+'% và ≥ '+b+' người mất kết nối',feed:'≥ '+a+' lần kiểm tra thất bại hoặc tuổi dữ liệu vượt cả '+b+' phút và '+c+' lần P95'})[r.k];
+  const [a,b,c,d]=r.v;
+  return ({
+    drop:`Giảm ≥ ${a}% và ≥ ${b} lượt so với nền B (≥ ${c} lượt), duy trì liên tục ${d} phút`,
+    zero:`0 lượt vào trong 5 phút khi nền B ≥ ${a} lượt và nguồn PBX còn cập nhật`,
+    out:`≥ ${c} phiên lỗi xác minh trên ≥ ${d} phiên trong 10 phút, tỷ lệ ≥ max(${a}%, ${b}×B)`,
+    logout:`≥ ${a}% và ≥ ${b} agent thuộc tập login đầu cửa sổ có logout ngoài lịch trong 5 phút`,
+    disc:`≥ ${a}% và ≥ ${b} agent thuộc tập login đầu cửa sổ ghi nhận mất kết nối trong 5 phút`,
+    feed:`≥ ${a} lần kiểm tra nguồn thất bại liên tiếp hoặc tuổi dữ liệu > max(${b} phút, ${c}×P95)`
+  })[r.k];
 }
-let demo='base';
+
+function buildRows(){
+  return base.map((x,i)=>{
+    const startLogin=sum(x.a);
+    let r={...x,startLogin};
+    if(!st.inc) return r;
+    if(i===0 && demo==='base') return {...r,...badA};
+    if(i===0 && demo==='drop'){
+      // 13:30–14:00 giảm từ 84 xuống 54 (15p cuối = 28 so với nền 49 -> giảm 42,9%, duy trì 5 phút)
+      return {...r,v:[...x.v.slice(0,11),54],s:[9,8,1],w15:[49,28,5]};
+    }
+    if(i===0 && demo==='zero'){
+      // 5 phút cuối 0 lượt vào (nền 5p = 14); 13:30–14:00 còn 68 lượt
+      return {...r,v:[...x.v.slice(0,11),68],s:[0,0,0],w15:[40,26,5]};
+    }
+    if(i===1 && demo==='disc'){
+      return {...r,a:[4,10,6],disc:3};
+    }
+    return r;
+  });
+}
+
 function alertsNow(){
- const list=[];
- function add(k,g,h,input,id,title,check,tab='inbound',line=-1){
-  const rule=resolveRule(k,g,h),[hit,why]=evaluateRule(rule,input);
-  if(!hit)return;
-  const dir=RULES[k][0],meta=(st.lost&&['logout','disc'].includes(k))?'Số liệu gần nhất trước khi mất nguồn Agent':why+' · '+RULES[k][1];
-  list.push({id,k,g,line,tab,dir,title:base[g].q+' · '+title,meta,text:h+' · '+meta+'. '+describe(rule)+'. Cấu hình áp dụng · '+scopeName(rule)+'.',time:[['14:00','Đánh giá dữ liệu mẫu']],check});
- }
- rows.forEach((x,g)=>{
-  const h=x.n,a=startOf(g),down=demo==='drop'&&g===0,empty=demo==='zero'&&g===0;
-  const actual=down?28:empty?40:Math.round(x.v[11]/2),b=down||empty?50:Math.round(x.r[11]/2);
-  const check='Kiểm tra nguồn PBX và gọi thử đúng nhánh. So với CDR sau khi cuộc gọi kết thúc.';
-  const prior=list.length;
-  add('zero',g,h,[empty?14:Math.round(x.r[11]/6),x.s[0]],'IV-'+g,h+' · Không có lượt gọi vào',check);
-  if(prior===list.length)add('drop',g,h,[b,actual,down||empty?5:0],'IN-'+g,h+' · Lưu lượng giảm',check);
-  add('logout',g,h,[a,x.logout],g?'LO-'+g:'SC-02',x.logout+'/'+a+' agent logout ngoài lịch','Kiểm tra lịch ca, đăng nhập lại và READY. Gọi thử để xác nhận khả năng nhận cuộc.');
-  if(!st.lost||demo==='disc')add('disc',g,h,[a,demo==='disc'&&g===1?3:0],'DC-'+g,h+' · Agent mất kết nối','Đối chiếu kết nối client và mạng. Kiểm tra READY sau khi kết nối lại.');
-  if(st.lost)add('feed',g,h,demo==='stale'?[0,6,1]:[2,1,1],'DH-'+g,'Nguồn Agent '+(demo==='stale'?'cập nhật trễ':'không phản hồi'),'Kiểm tra heartbeat và dữ liệu mới tại từng chặng, đối soát phần còn thiếu trước khi xác nhận phục hồi.');
- });
- lines.forEach((l,i)=>{
-  const t=outStat([i]).ten;
-  add('out',l.g,l.n,[t.n,t.tech,2],i===BADLINE?'SC-03':'OB-'+i,l.n+' · '+t.tech+'/'+t.n+' lượt lỗi kỹ thuật','Gọi thử từ đúng đầu số, kiểm tra mã theo phiên và chặng khách hàng. Nền giả lập 2%.','outbound',i);
- });
- // Một nguồn Agent chung chỉ phát một cảnh báo nếu cả ba nhóm dùng cùng cấu hình.
- const feeds=list.filter(x=>x.k==='feed');
- if(feeds.length===base.length&&feeds.every(x=>resolveRule('feed',x.g,base[x.g].n).g===-1)){
-  const shared=feeds[0];
-  shared.g=-1;shared.id='DH-ALL';
-  shared.title=shared.title.replace(base[0].q,'Tất cả nhóm');
-  shared.text=shared.text.replace(base[0].n,'Nguồn Agent chung');
-  return [...list.filter(x=>x.k!=='feed'),shared];
- }
- return list;
+  const list=[];
+  function add(k,g,h,input,id,title,check,tab='inbound',line=-1){
+    const rule=resolveRule(k,g,h),[hit,why]=evaluateRule(rule,input);
+    if(!hit) return;
+    const dir=RULES[k][0];
+    const meta=(st.lost&&['logout','disc'].includes(k))?'Giữ số liệu gần nhất trước khi mất nguồn Agent':why+' · '+RULES[k][1];
+    list.push({
+      id,k,g,line,tab,dir,
+      title:`${base[g].q} · ${title}`,
+      meta,
+      text:`Phạm vi: ${h}. ${meta}. Điều kiện kích hoạt: ${describe(rule)}. Cấu hình áp dụng: ${scopeName(rule)}.`,
+      time:[['14:00','Hệ thống phát hiện tự động (dữ liệu mô phỏng)']],
+      check
+    });
+  }
+  rows.forEach((x,g)=>{
+    const h=x.n, prior=list.length;
+    const base5=Math.round(x.r[11]/6);
+    const checkIn='Đối chiếu Trunk/PBX với Telco CDR, kiểm tra nhánh IVR và thực hiện cuộc gọi thử đúng DID trước khi xác nhận phục hồi.';
+    add('zero',g,h,[base5,x.s[0]],'SC-IN01',`${h} · 0 lượt gọi vào trong 5 phút`,checkIn);
+    if(prior===list.length){
+      add('drop',g,h,x.w15,'SC-IN04',`${h} · Lưu lượng Inbound giảm bất thường`,checkIn);
+    }
+    add('logout',g,h,[x.startLogin,x.logout],g?'LO-'+g:'SC-02',`${x.logout}/${x.startLogin} agent logout ngoài lịch`,'Xác minh với Leader sàn trực về lịch ca, kiểm tra phiên đăng nhập lại và trạng thái READY, sau đó gọi thử xác nhận khả năng nhận cuộc.');
+    if(!st.lost||demo==='disc'){
+      add('disc',g,h,[x.startLogin,x.disc],'DC-'+g,`${x.disc}/${x.startLogin} agent mất kết nối`,'Kiểm tra log CLIENT_DISCONNECT / NETWORK_ERROR trên client và hạ tầng mạng; xác nhận agent quay lại READY sau khi reconnect.');
+    }
+    if(st.lost){
+      add('feed',g,h,demo==='stale'?[0,6,1]:[2,1,1],'DH-'+g,'Nguồn Agent '+(demo==='stale'?'cập nhật trễ vượt ngưỡng':'ngừng phản hồi'),'Kiểm tra heartbeat và chặng ingest AgentStatusChange (HTTP/Kafka). Các thẻ phụ thuộc nguồn Agent đã tạm dừng hiển thị số.');
+    }
+  });
+  lines.forEach((l,i)=>{
+    const t=outStat([i]).ten;
+    add('out',l.g,l.n,[t.n,t.tech,2],i===BADLINE?'SC-03':'OB-'+i,`${l.n} · ${t.tech}/${t.n} phiên lỗi kỹ thuật`,'Gọi thử từ đúng đầu số tới số kiểm thử, đối chiếu với đầu số khác cùng nhóm, kiểm tra mã lỗi (StatusCode/EndReason) và chặng CUSTOMER.','outbound',i);
+  });
+  const feeds=list.filter(x=>x.k==='feed');
+  if(feeds.length===base.length && feeds.every(x=>resolveRule('feed',x.g,base[x.g].n).g===-1)){
+    const shared={...feeds[0],g:-1,id:'SC-DH01'};
+    shared.title=shared.title.replace(base[0].q,'Tất cả nhóm');
+    shared.text=shared.text.replace(base[0].n,'Nguồn Agent Status dùng chung');
+    return [...list.filter(x=>x.k!=='feed'),shared];
+  }
+  return list;
 }
-const incidentLinks=(g,tab,line)=>alertsNow().filter(x=>(x.g===g||x.g<0)&&x.tab===tab&&(line==null||x.line===line)).map(x=>btn('detail:'+x.id,'Xem '+x.id+' · '+x.dir)).join('');
-const $r=id=>document.getElementById('ar-'+id);
-const option=(v,t,selected)=>`<option value="${v}" ${v===selected?'selected':''}>${t}</option>`;
-let editing=-1,kind='drop';
-function openRules(k='drop',idx=configs.findIndex(z=>z.k===k)){
- const r=idx>=0?configs[idx]:defaults(k);
- editing=idx;kind=k;
- const dlg=$('rules');
- if(!dlg.open)dlg.showModal();
- dlg.innerHTML=`<div class="between ar-title"><div><small>Settings &nbsp; / &nbsp; CCH Monitor</small><h2>Alert Rules</h2></div><button type="button" class="close" aria-label="Đóng cài đặt" onclick="$('rules').close()">×</button></div>
- <div class="ar-layout"><aside><h3>Loại cảnh báo</h3>
- ${kinds.map(t=>`<button type="button" aria-pressed="${t===k}" onclick="openRules('${t}')">${RULES[t][0]} <small>${RULES[t][1]}</small></button>`).join('')}
- <small>Ưu tiên đầu số hoặc hotline, sau đó nhóm, cuối cùng là mặc định chung. Trong cùng phạm vi, khung giờ riêng được ưu tiên hơn cả ngày.</small></aside>
- <div class="ar-main"><div class="between"><h3>${RULES[k][0]}</h3><button type="button" class="link" onclick="openRules(kind,-1)">+ Thêm cấu hình</button></div>
- <div class="ar-profiles">${configs.map((z,i)=>z.k===k?`<button type="button" aria-pressed="${i===idx}" onclick="openRules(kind,${i})">${scopeName(z)}${z.on?'':' · Tắt'}</button>`:'').join('')}</div>
- <form id="ar-form"><div class="between"><strong>${idx<0?'Cấu hình mới':'Chỉnh cấu hình'}</strong><label class="ar-switch"><input type="checkbox" id="ar-on" ${r.on?'checked':''}> Bật cảnh báo</label></div>
- <div class="ar-fields"><label>Nhóm nghiệp vụ<select id="ar-g">${option(-1,'Tất cả nhóm',r.g)+base.map((x,i)=>option(i,x.q,r.g)).join('')}</select></label>
- <label>${k==='out'?'Đầu số gọi ra':'Hotline'}<select id="ar-h"></select></label>
- <label>Từ giờ<input type="time" id="ar-from" value="${r.from}" required></label>
- <label>Đến trước<input type="time" id="ar-to" value="${r.to}" required></label></div>
- <small>Giờ Việt Nam · Hai mốc giống nhau áp dụng cả ngày. Hỗ trợ ca qua đêm. Chọn nhóm để giới hạn ${k==='out'?'đầu số':'hotline'}.</small>
- <h3>Ngưỡng · ${RULES[k][1]}</h3>
- <div class="ar-fields">${RULES[k].slice(2).map(([t,v,lo,hi,step],i)=>`<label>${t}<input type="number" required min="${lo}" max="${hi}" step="${step||1}" value="${r.v[i]}" id="ar-v${i}"></label>`).join('')}</div>
- <div class="ar-note" id="ar-note"></div>
- <details open><summary>Thử riêng cấu hình này trước khi lưu</summary><div class="ar-fields">
- <label>Giờ kiểm tra<input type="time" value="14:00" id="ar-testtime"></label>
- ${cases[k][0].map((t,i)=>`<label>${t}<input type="number" id="ar-test${i}" value="${cases[k][1][i]}" min="0" step="${i===2&&['out','feed'].includes(k)?'0.1':1}"></label>`).join('')}</div>
- <div id="ar-preview" role="status"></div></details>
- <div id="ar-msg" role="status"></div>
- <div class="between ar-actions"><button type="button" onclick="openRules(kind,editing)" id="ar-cancel">Hoàn tác</button>${idx>=0?'<button type="button" class="red" id="ar-delete">Xóa cấu hình</button>':''}<button class="primary" type="submit">Lưu & áp dụng</button></div>
- <small>Dashboard đánh giá tại 14:00. Lưu cục bộ trên trình duyệt này. Chọn “Có sự cố” để thử trên dashboard.</small>
- </form></div></div>`;
- const fill=h=>{const g=+$r('g').value;$r('h').innerHTML=option('','Tất cả',h)+(g<0?'':endpoints(k,g).map(x=>option(x,x,h)).join(''));$r('h').disabled=g<0};
- fill(r.h);
- $r('g').onchange=()=>{fill('');preview()};
- function draft(){return {k,g:+$r('g').value,h:$r('h').value,from:$r('from').value,to:$r('to').value,on:$r('on').checked,v:r.v.map((_,i)=>$r('v'+i).valueAsNumber)}}
- function preview(){
-  const d=draft(),t=$r('testtime').value,x=cases[k][1].map((_,i)=>$r('test'+i).valueAsNumber);
-  $r('msg').textContent='';
-  $r('note').textContent=validRule(d)?describe(d):'Kiểm tra các giá trị ngưỡng.';
-  const valid=t&&validRule(d)&&x.every((n,i)=>$r('test'+i).validity.valid&&Number.isFinite(n)&&n>=0)&&(!['out','logout','disc'].includes(k)||x[1]<=x[0])&&(k!=='out'||x[2]<=100);
-  const [yes,why]=!valid?[false,'Kiểm tra số liệu thử']:!activeAt(d,t)?[false,'Ngoài khung giờ']:evaluateRule(d,x);
-  $r('preview').innerHTML=tag(yes?'Sẽ cảnh báo':'Không cảnh báo',yes?'bad':'')+' '+why;
- }
- $r('form').oninput=preview;preview();
- const commit=(next,id,msg)=>{
-  configs=next;
-  try{localStorage.setItem(rulesKey,JSON.stringify(configs));volatile=false}catch{volatile=true}
-  render();openRules(k,id);
-  $r('msg').textContent=msg+(volatile?' · Chỉ áp dụng trong phiên này vì trình duyệt chặn lưu.':' · Đã cập nhật dashboard.');
-  $r('msg').scrollIntoView({block:'nearest'});
- };
- if(idx>=0)$r('delete').onclick=()=>{if(confirm('Xóa cấu hình này và dùng quy tắc cấp trên?'))commit(configs.filter((_,i)=>idx!==i),-1,'Đã xóa')};
- $r('form').onsubmit=e=>{
-  e.preventDefault();
-  const d=draft(),err=t=>{$r('msg').textContent=t;$r('msg').scrollIntoView({block:'nearest'})};
-  if(!validRule(d))return err('Kiểm tra khung giờ và các ngưỡng.');
-  const dup=configs.findIndex((z,i)=>i!==idx&&z.k===k&&z.g===d.g&&z.h===d.h&&allDay(z)===allDay(d)&&(allDay(d)||activeAt(d,z.from)||activeAt(z,d.from)));
-  if(dup>=0)return err('Trùng khung giờ với '+scopeName(configs[dup])+'. Chọn cấu hình đã lưu để sửa hoặc đổi giờ.');
-  const next=configs.slice(),id=idx<0?next.length:idx;next[id]=d;
-  commit(next,id,'Đã lưu '+scopeName(d));
- };
- dlg.scrollTop=0;
-}
-/* ===== THÀNH PHẦN ===== */
-const tag=(s,c='')=>`<span class="tag ${c}"><span class="dot"></span>${s}</span>`,state=id=>taken.has(id)?tag('Đang xử lý','wip'):tag('Chờ tiếp nhận','bad'),status=bad=>bad?tag('Cảnh báo','bad'):tag('Ổn định');
+
+const incidentLinks=(g,tab,line)=>alertsNow().filter(x=>(x.g===g||x.g<0)&&x.tab===tab&&(line==null||x.line===line)).map(x=>btn('detail:'+x.id,`Xem sự cố ${x.id}`)).join('');
+const tag=(s,c='')=>`<span class="tag ${c}"><span class="dot"></span>${s}</span>`;
+const stateTag=id=>taken.has(id)?tag('Đang xử lý','wip'):tag('Chờ tiếp nhận','bad');
+const statusTag=(bad,miss=false)=>bad?tag('Cảnh báo','bad'):miss?tag('Thiếu nguồn','miss'):tag('Ổn định');
 const diff=d=>`${d>=0?'↑':'↓'} ${pct(Math.abs(d))}`;
 const items=a=>a.map(([k,v])=>`<div class="between item"><span>${k}</span><b>${v}</b></div>`).join('');
+const btn=(act,t)=>`<button class="primary wide" data-act="${act}">${t}</button>`;
 const table=(h,rs)=>`<div class="scroll"><table role="table"><thead><tr role="row">${h.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rs.map(r=>`<tr role="row" class="${r.c||''}" data-act="${r.act}">${r.d.map((d,i)=>`<td role="cell" data-label="${h[i]}">${i?d:`<button class="link" data-act="${r.act}">${d}</button>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const legend=s=>`<div class="legend">${s.map(x=>`<span><i class="${x.ref?'ref':x.bar?'block':''}" style="${x.ref?'':x.bar?'background:'+x.c:'border-color:'+x.c}"></i>${x.n}</span>`).join('')}</div>`;
-const chart=(id,t,s,a)=>{charts[id]={s,i:11};return `<section class="panel pad"><div class="between" style="flex-wrap:wrap"><h2>${t}</h2>${legend(s)}<button class="link" data-act="${a}">Xem số →</button></div><div class="graph" id="${id}" tabindex="0" role="img" aria-label="${t}, từ 08:00 đến 14:00. Dùng phím trái, phải để xem từng khoảng."></div></section>`};
-const REF='#8495ae';
-function alertBox(list){
- const all=alertsNow().filter(a=>list==='all'||a.tab===list),on=all.filter(a=>inScope(a.g)),off=all.filter(a=>!inScope(a.g));
- let h=on.length?`<div class="alerts">${on.map(a=>`<section class="alert ${taken.has(a.id)?'wip':''}"><div><div class="row"><small><b>${a.id}</b> · ${a.dir}</small>${state(a.id)}</div><h3>${a.title}</h3><p>${a.meta}</p></div><div class="row acts"><button data-act="detail:${a.id}">Chi tiết</button>${taken.has(a.id)?'':`<button class="primary" data-act="take:${a.id}">Tiếp nhận</button>`}</div></section>`).join('')}</div>`:'';
- if(off.length)h+=`<p class="outside" ${on.length?'':'style="margin-top:0"'}>Ngoài bộ lọc: ${off.map(a=>`<button class="link" data-act="detail:${a.id}">${a.id} · ${base[a.g].q} →</button>`).join('')}</p>`;
- if(st.lost&&list!=='outbound'&&!on.some(a=>a.k==='feed'))h+='<div class="lost"><b>Mất nguồn Agent</b><span>Chưa xác định được số agent đăng nhập và READY.</span><button class="link" data-act="sources">Xem nguồn →</button></div>';
- return h;
-}
-/* ===== BA MÀN HÌNH ===== */
-Object.assign(P,{
- answer:PH+'M16 5l2 2 4-5',
- fail:'M10.3 4.2a2 2 0 0 1 3.4 0l8.1 14A2 2 0 0 1 20.1 21H3.9a2 2 0 0 1-1.7-2.8zM12 9v4m0 4h.01',
- logout:'M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m6-13 5 5-5 5M8 12h13'
-});
-function spark(v,c){let min=Math.min(...v),max=Math.max(...v);return '<svg aria-hidden="true" class="spark" viewBox="0 0 100 40"><polyline points="'+v.map((n,i)=>i*9+','+(35-30*(n-min)/(max-min||1))).join(' ')+'" stroke="'+c+'" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg>'}
-function ring(p){
- if(st.lost)return '<p class="muted">Chưa có trạng thái agent. Kiểm tra Data Health.</p>';
- if(!sum(p.a))return '<p>Không có agent đăng nhập.</p>';
- const a=p.a,total=sum(a),c=['#12b58d','#2965ef','#f4af43'],cut=a[0]/total*360,end=(a[0]+a[1])/total*360;
- return '<div class="donut" style="background:conic-gradient('+c[0]+' 0 '+(cut-1)+'deg,white 0 '+cut+'deg,'+c[1]+' 0 '+(end-1)+'deg,white 0 '+end+'deg,'+c[2]+' 0 359deg,white 0)"><div class="hole"><b>'+total+'</b><small>Đang login</small></div></div><ul>'+['READY','IN_CALL','NOT_READY'].map((n,i)=>'<li><span class="dot" style="color:'+c[i]+'"></span>'+n+'<strong>'+a[i]+'</strong></li>').join('')+'</ul>';
-}
-function metric(key,title,value,sub,action,c,mini=''){
- return `<button data-act="${action}" class="card" style="--c:${c}"><span class="cap">${title}</span><span class="value"><span class="num">${value}</span>${mini}</span><span class="sub">${sub}</span></button>`;
-}
-function shiftChart(p,o){
- const incoming=st.plot==='in',d=incoming?p:o;
- const series=[{n:'Trong ca',v:d.v,c:incoming?'#205bee':'#7446d8',fill:1},{n:'Cùng kỳ',v:d.r,c:REF,ref:1}];
- charts.shift={s:series,i:11};
- return `<section class="panel plot">
- <div class="between"><h2>Lưu lượng cuộc gọi</h2>${legend(series)}
- <div class="seg" role="group" aria-label="Chiều cuộc gọi trên biểu đồ"><button aria-pressed="${incoming}" data-act="plot:in">Gọi vào</button><button aria-pressed="${!incoming}" data-act="plot:out">Gọi ra</button></div></div>
- <div class="graph" id="shift" tabindex="0" role="img" aria-label="Lượt gọi ${incoming?'vào':'ra'} mỗi 30 phút, dùng phím trái và phải để đọc"></div>
- <div class="between foot"><span class="muted">13:30–14:00 · <b style="color:${series[0].c}">${d.v[11]} lượt</b> / ${d.r[11]} cùng kỳ</span><button class="link" data-act="periods:${st.plot}">Theo giờ →</button></div></section>`;
-}
-function groupTable(){
- const entries=picked().map(({x,i})=>{
-  const a=inStat([x]),o=outStat(gids(i)),alert=alertsNow().find(z=>z.g===i||z.g<0);
-  const label=alert?tag('Cảnh báo','bad'):st.lost?tag('Thiếu dữ liệu','miss'):tag('Ổn định');
-  return {act:'summary:'+i,c:alert?'warn':'',d:[x.q,fmt(a.calls)+' <small>'+diff(a.delta)+'</small>',pct(a.rate),fmt(o.n),pct(o.rate),st.lost?'—':sum(a.a),st.lost?'—':a.a[0],label]};
- });
- return `<section class="panel groups"><div class="between pad"><h2>Tình hình theo nhóm</h2><small>Chọn tên nhóm để xem chi tiết</small></div>${table(['Nhóm','Gọi vào / cùng kỳ','Tiếp nhận','Gọi ra','Kết nối','Đang login','READY','Trạng thái'],entries)}</section>`;
-}
-const view={
-overview(p,o){
- const lost=st.lost,blue='#205bee',violet='#7446d8',green='#008267';
- const pair=(title,key,c,left,right)=>`<section class="panel pair" style="--tone:${c}" aria-label="${title}"><h2><span class="icon">${icon(key,17)}</span>${title}</h2><div>${left}${right}</div></section>`;
- const meter=(rate,color)=>`<span class="meter" style="background:linear-gradient(to right,${color} ${rate}%,#e7edf5 0)"></span>`;
- const cards=[
- pair('Inbound','in',blue,
- metric('in','Lượt gọi vào',fmt(p.calls),'<b>'+diff(p.delta)+'</b> so với cùng kỳ','tab:inbound',blue,spark(p.v,blue)),
- metric('answer','Tỷ lệ tiếp nhận',pct(p.rate),fmt(p.ans)+' lượt đã trả lời','tab:inbound',blue,meter(p.rate,blue))),
- pair('Outbound','out',violet,
- metric('out','Lượt gọi ra',fmt(o.n),'<b>'+diff(o.delta)+'</b> so với cùng kỳ','tab:outbound',violet,spark(o.v,violet)),
- metric('answer','Tỷ lệ kết nối',pct(o.rate),fmt(o.answered)+' lượt khách bắt máy','tab:outbound',violet,meter(o.rate,violet))),
- pair('Agent','agent',green,
- metric('agent','Đang login',lost?'—':sum(p.a)+'<em>người</em>',lost?'Mất nguồn Agent':'Tại 14:00','agents',green),
- metric('agent','READY',lost?'—':p.a[0]+'<em>người</em>',lost?'Mất nguồn Agent':'Sẵn sàng nhận cuộc','agents',green))
- ];
- return alertBox('all')+'<div class="cards">'+cards.join('')+'</div><div class="plots">'+shiftChart(p,o)+
- `<section class="panel plot"><div class="between"><h2>Trạng thái agent</h2><button class="link" data-act="agents">Chi tiết →</button></div>
- <div class="donutbox">${ring(p)}</div><div class="between foot"><span class="muted">Phạm vi · ${name()}</span><b>${lost?'Thiếu dữ liệu':'14:00'}</b></div></section></div>`+groupTable();
-},
-inbound(p){
- return alertBox('inbound')+`<section class="panel"><div class="between pad" style="flex-wrap:wrap"><h2>Theo nhóm</h2><small>${name()}: ${fmt(p.calls)} lượt · Answer Rate ${pct(p.rate)}</small></div>${table(['Nhóm','Inbound Volume','So cùng kỳ','Answer Rate lũy kế','Answer Rate 5 phút','Trạng thái'],picked().map(({x,i})=>{const t=inStat([x]),b=alertsNow().some(z=>z.tab==='inbound'&&(z.g===i||z.g<0)),v=pct(ratio(t.s[1],t.s[0]))+` (${t.s[1]}/${t.s[0]})`;return {act:'queue:'+i,c:b?'warn':'',d:[x.q,fmt(t.calls),diff(t.delta),pct(t.rate),b?`<span class="red">${v}</span>`:v,status(b)]}}))}</section>`
- +chart('gin','Inbound Volume mỗi 30 phút',[{n:'Trong ca',v:p.v,c:'#205bee',fill:1},{n:'Cùng kỳ',v:p.r,c:REF,ref:1}],'periods:in');
-},
-outbound(p,o){
- const flagged=alertsNow().filter(z=>z.tab==='outbound'),rs=[],add=(ids,label,act,c,bad)=>{const t=outStat(ids),v=pct(t.five.rate)+` (${t.five.answered}/${t.five.n})`;rs.push({act,c,d:[label,fmt(t.n),diff(t.delta),pct(t.rate)+` (${t.answered})`,bad?`<span class="red">${v}</span>`:v,status(bad)]})};
- base.forEach((b,g)=>{if(!inScope(g))return;add(gids(g),b.q,'ogroup:'+g,'group',flagged.some(z=>z.g===g));gids(g).forEach(i=>{const bad=flagged.some(z=>z.line===i);add([i],lines[i].n,'line:'+i,'child'+(bad?' warn':''),bad)})});
- return alertBox('outbound')+`<section class="panel"><div class="between pad" style="flex-wrap:wrap"><h2>Theo nhóm và đầu số</h2><small>${name()}: ${fmt(o.n)} lượt · Tỷ lệ kết nối ${pct(o.rate)}</small></div>${table(['Nhóm / Đầu số','Outbound Volume','So cùng kỳ','Kết nối lũy kế (lượt)','Kết nối 5 phút','Trạng thái'],rs)}</section>`
- +chart('gout','Lượt gọi ra và kết nối mỗi 30 phút',[{n:'Tổng lượt',v:o.v,c:'#7446d8',fill:1},{n:'Cùng kỳ',v:o.r,c:REF,ref:1},{n:'Khách bắt máy',v:o.av,c:'#008267'}],'periods:out');
-}};
-function render(){
- $('scenario').style.display=st.inc?'block':'none';
- $('scenario').value=demo;
- rows=base.map((x,i)=>{
-  if(!st.inc)return x;
-  if(!i&&demo==='base')return {...x,...badA};
-  if(!i&&['zero','drop'].includes(demo)){
-   const zero=demo==='zero';
-   return {...x,v:[...x.v.slice(0,11),zero?82:70],s:zero?[0,0,0]:[8,7,1]};
-  }
-  if(i===1&&demo==='disc')return {...x,a:[4,10,6]};
-  return x;
- });charts={};
- const al=alertsNow(),cnt=t=>al.filter(a=>t==='overview'||a.tab===t).length,badge=n=>n?`<span class="badge" aria-label="${n} cảnh báo">${n}</span>`:'';
- Object.entries(TABS).forEach(([k,t])=>{const b=$('tab-'+k),on=k===st.tab;b.innerHTML=icon(t[1],20)+t[0]+badge(cnt(k));b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
- $('view').setAttribute('aria-labelledby','tab-'+st.tab);
- $('good').setAttribute('aria-pressed',!st.inc);$('bad').setAttribute('aria-pressed',st.inc);
- [...$('filter').children].forEach((b,i)=>b.setAttribute('aria-pressed',i-1===st.g));
- $('bell').innerHTML=icon('bell')+'<span>Cảnh báo</span>'+badge(al.length);
- $('src').className='dh'+(st.lost?' off':'');$('src').innerHTML=`<i class="dot"></i>Data Health ${st.lost?'3/4':'4/4'}`;$('src').setAttribute('aria-label',st.lost?'Data Health 3/4, mất nguồn Agent':'Data Health 4/4, đủ nguồn');
- $('h1').textContent=TABS[st.tab][2];
- $('health').innerHTML=al.some(a=>inScope(a.g)&&(st.tab==='overview'||a.tab===st.tab))?tag('Cần xử lý','bad'):st.lost&&st.tab!=='outbound'?tag('Thiếu dữ liệu','miss'):tag('Ổn định');
- $('view').innerHTML=view[st.tab](inStat(picked().map(z=>z.x)),outStat(gids(st.g)));
- Object.keys(charts).forEach(draw);
-}
-/* ===== ĐỒ THỊ SVG ===== */
-const L=36,R=21;
-function draw(id){
- const el=$(id),{s}=charts[id],w=el.clientWidth,h=el.clientHeight;if(!w)return;
- const step=Math.max(5,Math.ceil(Math.max(...s.flatMap(x=>x.v))/20)*5),X=i=>L+i*(w-L-R)/11,Y=n=>h-29-n*(h-41)/(4*step);
- const path=v=>v.map((n,i)=>i?`C${X(i-.5)} ${Y(v[i-1])} ${X(i-.5)} ${Y(n)} ${X(i)} ${Y(n)}`:`M${X(0)} ${Y(n)}`).join('');
- let g='',t='';
- for(let i=0;i<5;i++)g+=`<path d="M${L} ${Y(i*step)}H${w-R}" stroke="#e6ecf4"/><text x="${L-9}" y="${Y(i*step)+4}" text-anchor="end">${i*step}</text>`;
- for(let i=0;i<12;i++)if(w>650||i===11||(i!==10&&i%(w<400?4:2)===0))t+=`<text x="${X(i)}" y="${h-7}" text-anchor="middle">${clock(i+1)}</text>`;
- const body=s.map(x=>x.bar?x.v.map((n,i)=>n?`<rect x="${X(i)-4}" y="${Y(n)}" width="8" height="${Y(0)-Y(n)}" rx="2" fill="${x.c}"/>`:'').join(''):(x.fill?`<path d="${path(x.v)}V${Y(0)}H${L}Z" fill="url(#w-${id})"/>`:'')+`<path d="${path(x.v)}" fill="none" stroke="${x.c}" stroke-width="${x.ref?2:3}" ${x.ref?'stroke-dasharray="5 5"':''}/>`+(x.ref?'':x.v.map((n,i)=>`<circle cx="${X(i)}" cy="${Y(n)}" r="3.4" fill="${x.c}" stroke="#fff" stroke-width="1.5"/>`).join(''))).join('');
- el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" fill="#5c6d87" font-size="12" aria-hidden="true"><defs><linearGradient id="w-${id}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${s[0].c}" stop-opacity=".2"/><stop offset="1" stop-color="${s[0].c}" stop-opacity=".01"/></linearGradient></defs>${g}${body}${t}</svg><div class="cur" hidden></div><div class="hint" hidden></div>`;
- const hide=()=>el.querySelectorAll('.cur,.hint').forEach(x=>x.hidden=true),tip=(i,say)=>{
-  charts[id].i=i;const [c,b]=el.querySelectorAll('.cur,.hint');c.hidden=b.hidden=false;c.style.left=X(i)+'px';
-  b.innerHTML=`<b>${clock(i)}–${clock(i+1)}</b><br>`+s.map(x=>x.n+': '+x.v[i]).join('<br>');b.style.left=Math.max(75,Math.min(w-75,X(i)+(i<6?90:-90)))+'px';
-  if(say)$('live').textContent=b.innerText.replace(/\n/g,', ');
- };
- el.onpointermove=el.onpointerdown=e=>tip(Math.max(0,Math.min(11,Math.round((e.clientX-el.getBoundingClientRect().left-L)/(w-L-R)*11))));
- el.onpointerleave=el.onblur=hide;el.onfocus=()=>{if(el.matches(':focus-visible'))tip(charts[id].i,true)};
- el.onkeydown=e=>{const m={ArrowLeft:-1,ArrowRight:1}[e.key];if(m){e.preventDefault();tip(Math.max(0,Math.min(11,charts[id].i+m)),true)}else if(e.key==='Escape')hide()};
-}
-/* ===== DRILLDOWN ===== */
-function show(t,h){if(!$('dlg').open){lastAct=document.activeElement&&document.activeElement.dataset.act;$('dlg').showModal()}$('dt').textContent=t;$('body').innerHTML=h;$('dlg').scrollTop=0;$('dt').focus()}
-const btn=(act,t)=>`<button class="primary wide" data-act="${act}">${t}</button>`;
-function outDetail(ids,title,extra){
- const t=outStat(ids),f=t.five;
- show(title,'<h3>Lũy kế 08:00–14:00</h3>'+items([['Lượt gọi ra / Cùng kỳ',fmt(t.n)+' / '+fmt(sum(t.r))],['Tỷ lệ kết nối',`${pct(t.rate)} (${t.answered}/${fmt(t.n)})`]])+'<h3>5 phút gần nhất · 13:55–14:00</h3>'+items([['Lượt gọi ra',f.n],['Tỷ lệ kết nối',`${pct(f.rate)} (${f.answered}/${f.n})`]])+'<p>Tỷ lệ kết nối tạm tính bằng số phiên khách bắt máy chia tổng phiên gọi ra, gồm cả phiên chưa rõ kết quả.</p>'+(extra||''));
-}
-const act={
- plot(d){st.plot=d;render();document.querySelector('[data-act="plot:'+d+'"]').focus({preventScroll:true})},
- summary(g){
-  const i=+g,x=rows[i],p=inStat([x]),o=outStat(gids(i)),alert=alertsNow().find(a=>a.g===i||a.g<0);
-  show(x.q+' · '+x.n,items([
-    ['Gọi vào / cùng kỳ',fmt(p.calls)+' / '+fmt(sum(p.r))],
-    ['Tiếp nhận',pct(p.rate)+' ('+p.ans+'/'+p.calls+')'],
-    ['Gọi ra / cùng kỳ',fmt(o.n)+' / '+fmt(sum(o.r))],
-    ['Tỷ lệ kết nối',pct(o.rate)+' ('+o.answered+'/'+o.n+')'],
-    ['Đang login',st.lost?'—':sum(p.a)],
-    ['READY',st.lost?'—':p.a[0]]
-  ])+'<h3>5 phút gần nhất</h3>'+items([['Tiếp nhận',p.s[1]+'/'+p.s[0]],['Kết nối gọi ra',o.five.answered+'/'+o.five.n]])+(alert?btn('detail:'+alert.id,'Xem sự cố '+alert.id):'')+btn('scope:'+i,'Lọc theo '+x.q));
- },
- scope(i){$('dlg').close();act.group(i);document.querySelector('[data-act="group:'+i+'"]').focus()},
+const REF='#94a3b8';
 
- close(){$('dlg').close()},
- mode(v){go(st.tab,v==='1')},
- tab(t){go(t,st.inc);$('tab-'+t).focus()},
- group(g){st.g=+g;render();$('live').textContent='Đang xem '+name()},
- lose(){st.lost=!st.lost;if(!st.lost&&['feed','stale'].includes(demo)){st.inc=false;demo='base';location.hash=st.tab;taken.clear()}render();act.sources();$('live').textContent=st.lost?'Đã mô phỏng mất nguồn Agent':'Đã khôi phục nguồn Agent'},
- take(id){const dlg=$('dlg').open;taken.add(id);render();$('live').textContent='Đã tiếp nhận '+id;if(dlg)act.detail(id);else{const b=document.querySelector(`#view button[data-act="detail:${id}"]`);if(b)b.focus()}},
- detail(id){const a=alertsNow().find(x=>x.id===id);if(!a)return;const t=taken.has(id);
-  show(id+' · '+a.dir,`<p>${state(id)}</p><h3>${a.title}</h3><p>${a.text}</p>`+items([...a.time,...(t?[['14:00','Bạn đã tiếp nhận']]:[])])+`<h3>Việc cần kiểm tra</h3><p>${a.check}</p><small>Thao tác chỉ mô phỏng trong trình duyệt, không gửi thông báo thật. Chuyển kịch bản để đặt lại.</small>`+(t?btn('close','Đóng'):btn('take:'+id,'Tiếp nhận '+id)))},
- alerts(){const al=alertsNow();show('Cảnh báo trong ca',al.length?al.map(a=>`<div class="item"><div class="between"><small>${a.id} · ${a.dir}</small>${state(a.id)}</div><h3 style="margin:6px 0 0">${a.title}</h3><button class="link" style="padding-left:0" data-act="detail:${a.id}">Mở chi tiết →</button></div>`).join(''):`<p>Không có cảnh báo đang mở.${st.lost?' Chưa đánh giá được cảnh báo Agent vì mất nguồn.':''}</p>`)},
- queue(i){const x=rows[i],t=inStat([x]);show('Gọi vào · '+x.q,`<p>${x.n}</p><h3>Lũy kế 08:00–14:00</h3>`+items([['Inbound Volume / Cùng kỳ',fmt(t.calls)+' / '+fmt(sum(t.r))],['Answer Rate',`${pct(t.rate)} (${fmt(t.ans)}/${fmt(t.calls)})`]])+'<h3>5 phút gần nhất · 13:55–14:00</h3>'+items([['Inbound Volume',t.s[0]],['Answer Rate',`${pct(ratio(t.s[1],t.s[0]))} (${t.s[1]}/${t.s[0]})`]])+'<p>Answer Rate tạm tính trên toàn bộ lượt vào, gồm cả cuộc chưa kết thúc.</p>'+(incidentLinks(+i,'inbound')))},
- ogroup(g){outDetail(gids(+g),'Gọi ra · '+base[g].q,incidentLinks(+g,'outbound'))},
- line(i){outDetail([+i],'Đầu số '+lines[i].n+' · '+base[lines[i].g].q,incidentLinks(lines[+i].g,'outbound',+i))},
- periods(d){const p=d==='in'?inStat(picked().map(z=>z.x)):outStat(gids(st.g));show(d==='in'?'Lượt gọi vào mỗi 30 phút':'Lượt gọi ra mỗi 30 phút',`<p>${name()} · Trong ca / Cùng kỳ${d==='in'?'':' / Khách bắt máy'}</p>`+items(p.v.map((n,i)=>[clock(i)+'–'+clock(i+1),[n,p.r[i],...(d==='in'?[]:[p.av[i]])].join(' / ')])))},
- agents(){show('Agent theo nhóm',st.lost?`<p>${tag('Mất nguồn Agent','miss')}</p><p>Chưa có số liệu đăng nhập và READY.</p>`+btn('sources','Xem Data Health'):'<h3>Đang login / READY lúc 14:00</h3>'+items(picked().map(({x})=>[x.q,sum(x.a)+' / '+x.a[0]]))+'<p>READY là số agent đang sẵn sàng nhận cuộc trong số người đã đăng nhập.</p>'+(alertsNow().filter(x=>inScope(x.g)&&['logout','disc'].includes(x.k)).map(x=>btn('detail:'+x.id,'Xem sự cố '+x.id)).join('')))},
- sources(){const s=store[+(st.inc&&demo==='base')],ok=t=>tag('Đã nhận '+t);show('Data Health',`<p>${st.lost?'1 trong 4 nguồn giả lập bị gián đoạn.':'Đủ 4 nguồn giả lập.'} Trạng thái này tách riêng với sự cố vận hành.</p>`+items([['PBX · Lượt gọi vào',ok('14:00:00')],['Chặng agent · Trả lời',ok('13:59:32')],['RSA và Telco · Gọi ra',ok('13:59:58')],['Agent · Login, READY',st.lost?tag(demo==='stale'?'Cập nhật trễ':'Mất kết nối','miss'):ok('13:59:58')]])+'<h3>Cách đếm lượt gọi ra · Tất cả nhóm</h3>'+items([['Bản ghi RSA và Telco',fmt(s.raw)],['Thiếu SessionId, không tính',s.noid],['Trùng SessionId, đã loại',s.dup],['Outbound Volume',fmt(s.ses.length)]])+btn('lose',st.lost?'Khôi phục nguồn Agent':'Thử mất nguồn Agent'))}
+function spark(v,c){
+  const min=Math.min(...v),max=Math.max(...v);
+  return `<svg aria-hidden="true" class="spark" viewBox="0 0 100 34"><polyline points="${v.map((n,i)=>(i*9)+','+(30-24*(n-min)/(max-min||1))).join(' ')}" stroke="${c}" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+function meter(rate,c){
+  const w=Number.isFinite(rate)?Math.max(0,Math.min(100,rate)):0;
+  return `<span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width:${w}%;background:${c}"></span></span>`;
+}
+function alertBox(list){
+  const all=alertsNow().filter(a=>list==='all'||a.tab===list);
+  const on=all.filter(a=>inScope(a.g)), off=all.filter(a=>!inScope(a.g));
+  let h=on.length?`<div class="alerts">${on.map(a=>`<section class="alert ${taken.has(a.id)?'wip':''}">
+    <div class="alert-body">
+      <div class="row"><small><b>${a.id}</b> · ${a.dir}</small>${stateTag(a.id)}</div>
+      <h3>${a.title}</h3>
+      <p>${a.meta}</p>
+    </div>
+    <div class="alert-acts">
+      <button data-act="detail:${a.id}">Chi tiết</button>
+      ${taken.has(a.id)?'':`<button class="primary" data-act="take:${a.id}">Tiếp nhận</button>`}
+    </div>
+  </section>`).join('')}</div>`:'';
+  if(off.length){
+    h+=`<p class="outside" ${on.length?'':'style="margin-top:0"'}>Cảnh báo ngoài bộ lọc hiện tại: ${off.map(a=>`<button class="link" data-act="detail:${a.id}">${a.id} · ${base[a.g].q} →</button>`).join('')}</p>`;
+  }
+  if(st.lost && list!=='outbound' && !on.some(a=>a.k==='feed')){
+    h+='<div class="lost-banner"><b>Mất nguồn Agent Status</b><span>Hai chỉ số Agent READY và Mass Logout Rate đã tạm dừng hiển thị số; Inbound &amp; Outbound vẫn đánh giá bình thường.</span><button class="link" data-act="sources">Kiểm tra Data Health →</button></div>';
+  }
+  return h;
+}
+
+function dataHealthCard(){
+  const agentStatus=st.lost
+    ?(demo==='stale'?tag('Trễ 6 phút','miss'):tag('Mất kết nối','miss'))
+    :tag('Cập nhật','');
+  const agentTime=st.lost?(demo==='stale'?'Nhận cuối: 13:54:00':'Nhận cuối: 13:51:12'):'Nhận cuối: 13:59:58 · 2s';
+  const rowsDh=[
+    ['Trunk / PBX','Inbound Volume (IN01) & trạng thái cuộc',tag('Cập nhật'),'Nhận cuối: 14:00:00 · 0s'],
+    ['Telco CDRs','Chặng AGENT & mã lỗi kỹ thuật (OB03)',tag('Cập nhật'),'Nhận cuối: 13:59:32 · 28s'],
+    ['RSA CallLog','Hợp nhất phiên Outbound (OB01)',tag('Cập nhật'),'Nhận cuối: 13:59:58 · 2s'],
+    ['Agent Status','Agent READY & Mass Logout (AG03)',agentStatus,agentTime]
+  ];
+  return `<section class="panel plot">
+    <div class="plot-head">
+      <h2>Tình trạng nguồn (Data Health)</h2>
+      <button class="link" data-act="sources">Chi tiết →</button>
+    </div>
+    <ul class="dh-list">${rowsDh.map(([n,d,t,tm])=>`<li>
+      <div><span class="dh-name">${n}</span><span class="dh-desc">${d}</span></div>
+      <div class="dh-right">${t}<span class="dh-time">${tm}</span></div>
+    </li>`).join('')}</ul>
+    <div class="plot-foot">
+      <span class="muted">Đánh giá độc lập với sự cố thoại</span>
+      <b>${st.lost?'3/4 nguồn đạt':'4/4 nguồn đạt'}</b>
+    </div>
+  </section>`;
+}
+
+function shiftChart(p,o){
+  const incoming=st.plot==='in';
+  const series=incoming
+    ?[{n:'Inbound trong ca',v:p.v,c:'#1d4ed8',fill:1},{n:'Nền cùng kỳ (B)',v:p.r,c:REF,ref:1}]
+    :[{n:'Outbound trong ca',v:o.v,c:'#6d28d9',fill:1},{n:'Nền cùng kỳ (B)',v:o.r,c:REF,ref:1},{n:'Lỗi kỹ thuật xác minh',v:o.tv,c:'#dc2626',bar:1}];
+  charts.shift={s:series,i:11};
+  const d=incoming?p:o;
+  const footNote=incoming
+    ?`13:30–14:00 · <b style="color:#1d4ed8">${d.v[11]} lượt</b> / nền ${d.r[11]}`
+    :`13:30–14:00 · <b style="color:#6d28d9">${d.v[11]} phiên</b> / nền ${d.r[11]} · <b style="color:#dc2626">${d.tv[11]} lỗi kỹ thuật</b>`;
+  return `<section class="panel plot">
+    <div class="plot-head">
+      <h2>Lưu lượng cuộc gọi (mỗi 30 phút)</h2>
+      ${legend(series)}
+      <div class="seg" role="group" aria-label="Chiều cuộc gọi">
+        <button aria-pressed="${incoming}" data-act="plot:in">Inbound</button>
+        <button aria-pressed="${!incoming}" data-act="plot:out">Outbound</button>
+      </div>
+    </div>
+    <div class="graph" id="shift" tabindex="0" role="img" aria-label="Biểu đồ lưu lượng mỗi 30 phút từ 08:00 đến 14:00"></div>
+    <div class="plot-foot">
+      <span class="muted">${footNote}</span>
+      <button class="link" data-act="periods:${st.plot}">Xem bảng theo khung giờ →</button>
+    </div>
+  </section>`;
+}
+
+function kpiBtn(code,label,valHtml,subHtml,actName,mini='',hot=false){
+  return `<button class="kpi ${hot?'hot':''}" data-act="${actName}">
+    <span class="kpi-top"><span class="kpi-label">${label}</span><span class="code-pill">${code}</span></span>
+    <span class="kpi-val-row">${valHtml}${mini}</span>
+    <span class="kpi-sub">${subHtml}</span>
+  </button>`;
+}
+
+function groupTable(){
+  const al=alertsNow();
+  const entries=picked().map(({x,i})=>{
+    const a=inStat([x]), o=outStat(gids(i));
+    const hasAlert=al.some(z=>z.g===i||z.g<0);
+    const outHot=al.some(z=>z.k==='out'&&z.g===i);
+    const loHot=al.some(z=>z.k==='logout'&&z.g===i);
+    const failCell=`${pct(o.failRate)}<span class="val-sub">(${o.tech}/${fmt(o.n)})</span>`;
+    const loCell=st.lost?'<span class="muted">Chưa đủ dữ liệu</span>':`${pct(a.logoutRate)}<span class="val-sub">(${a.logout}/${a.startLogin})</span>`;
+    return {
+      act:'summary:'+i,
+      c:hasAlert?'warn':'',
+      d:[
+        `${x.q}<span class="sub-inline">${x.n}</span>`,
+        `${fmt(a.calls)}<span class="val-sub">${diff(a.delta)}</span>`,
+        pct(a.rate),
+        fmt(o.n),
+        outHot?`<span class="red"><b>${failCell}</b></span>`:failCell,
+        st.lost?'<span class="muted">Chưa đủ dữ liệu</span>':`${a.a[0]}<span class="val-sub">/ ${sum(a.a)} login</span>`,
+        loHot?`<span class="red"><b>${loCell}</b></span>`:loCell,
+        statusTag(hasAlert,st.lost)
+      ]
+    };
+  });
+  return `<section class="panel">
+    <div class="between pad">
+      <div><h2>Tình hình theo nhóm nghiệp vụ</h2><small>Chọn một nhóm để mở chi tiết chỉ số và cảnh báo</small></div>
+      <small>Phạm vi: <b>${scopeLabel()}</b></small>
+    </div>
+    ${table(['Nhóm nghiệp vụ','Inbound Volume','Inbound Answer Rate','Outbound Volume','Lỗi kỹ thuật Outbound','Agent READY','Logout ngoài lịch (5p)','Trạng thái'],entries)}
+  </section>`;
+}
+
+const view={
+  overview(p,o){
+    const al=alertsNow();
+    const inHot=al.some(z=>inScope(z.g)&&['drop','zero'].includes(z.k));
+    const outHot=al.some(z=>inScope(z.g)&&z.k==='out');
+    const loHot=al.some(z=>inScope(z.g)&&['logout','disc'].includes(z.k));
+    const lost=st.lost;
+
+    const domain=(title,key,tone,sub,left,right)=>`<section class="panel domain" style="--tone:${tone}" aria-label="${title}">
+      <div class="domain-head"><span class="domain-icon">${icon(key,15)}</span><h2>${title}</h2><small>${sub}</small></div>
+      <div class="domain-grid">${left}${right}</div>
+    </section>`;
+
+    const cards=[
+      domain('Inbound','in','#1d4ed8','Lũy kế 08:00–14:00',
+        kpiBtn('IN01','Inbound Volume',`<span class="kpi-num">${fmt(p.calls)}</span>`,`<b>${diff(p.delta)}</b> so với nền B (${fmt(sum(p.r))})`,'tab:inbound',spark(p.v,'#1d4ed8'),inHot),
+        kpiBtn('IN02','Inbound Answer Rate',`<span class="kpi-num">${pct(p.rate)}</span>`,`<b>${fmt(p.ans)} / ${fmt(p.calls)}</b> lượt có agent nghe`,'tab:inbound',meter(p.rate,'#1d4ed8'),false)
+      ),
+      domain('Outbound','out','#6d28d9','Hợp nhất RSA + Telco',
+        kpiBtn('OB01','Outbound Volume',`<span class="kpi-num">${fmt(o.n)}</span>`,`<b>${diff(o.delta)}</b> so với nền B (${fmt(sum(o.r))})`,'tab:outbound',spark(o.v,'#6d28d9'),false),
+        kpiBtn('OB03','Lỗi kỹ thuật Outbound',`<span class="kpi-num">${pct(o.failRate)}</span>`,`<b>${o.tech} / ${fmt(o.n)}</b> phiên lỗi · 10p gần nhất: ${o.ten.tech}/${o.ten.n}`,'tab:outbound',meter(Math.min(100,o.failRate*10),outHot?'#dc2626':'#6d28d9'),outHot)
+      ),
+      domain('Agent','agent','#047857','Ảnh chụp tại 14:00',
+        kpiBtn('READY','Agent READY',
+          lost?'<span class="kpi-num nodata">Chưa đủ dữ liệu</span>':`<span class="kpi-num">${p.a[0]}<em>người</em></span>`,
+          lost?'Nguồn Agent đang gián đoạn':`Trên <b>${sum(p.a)}</b> agent đang login tại 14:00`,
+          'agents','',false),
+        kpiBtn('AG03','Mass Logout Rate (5p)',
+          lost?'<span class="kpi-num nodata">Chưa đủ dữ liệu</span>':`<span class="kpi-num">${pct(p.logoutRate)}</span>`,
+          lost?'Chưa đánh giá được logout ngoài lịch':`<b>${p.logout} / ${p.startLogin}</b> agent logout ngoài lịch`,
+          'agents','',loHot&&!lost)
+      )
+    ];
+
+    return alertBox('all')
+      + `<div class="kpis">${cards.join('')}</div>`
+      + `<div class="split">${shiftChart(p,o)}${dataHealthCard()}</div>`
+      + groupTable();
+  },
+
+  inbound(p){
+    const al=alertsNow();
+    const rs=picked().map(({x,i})=>{
+      const t=inStat([x]);
+      const bad=al.some(z=>z.tab==='inbound'&&(z.g===i||z.g<0));
+      const v5=`${pct(ratio(t.s[1],t.s[0]))}<span class="val-sub">(${t.s[1]}/${t.s[0]})</span>`;
+      return {
+        act:'queue:'+i,
+        c:bad?'warn':'',
+        d:[x.q, x.n, fmt(t.calls), diff(t.delta), `${pct(t.rate)}<span class="val-sub">(${fmt(t.ans)}/${fmt(t.calls)})</span>`, bad?`<span class="red"><b>${v5}</b></span>`:v5, statusTag(bad)]
+      };
+    });
+    const series=[{n:'Inbound trong ca',v:p.v,c:'#1d4ed8',fill:1},{n:'Nền cùng kỳ (B)',v:p.r,c:REF,ref:1}];
+    charts.gin={s:series,i:11};
+    return alertBox('inbound')
+      + `<section class="panel"><div class="between pad"><div><h2>Chi tiết Inbound theo nhóm &amp; hotline</h2><small>${scopeLabel()}: ${fmt(p.calls)} lượt · Answer Rate ${pct(p.rate)}</small></div><small>Chọn dòng để xem chi tiết cửa sổ 5 phút &amp; 15 phút</small></div>${table(['Nhóm nghiệp vụ','Hotline (DID)','Inbound Volume','So nền B','Answer Rate (lũy kế)','Answer Rate (5 phút)','Trạng thái'],rs)}</section>`
+      + `<section class="panel plot"><div class="plot-head"><h2>Inbound Volume mỗi 30 phút (IN01)</h2>${legend(series)}<button class="link" data-act="periods:in">Xem bảng số →</button></div><div class="graph" id="gin" tabindex="0" role="img" aria-label="Inbound Volume mỗi 30 phút"></div></section>`;
+  },
+
+  outbound(p,o){
+    const flagged=alertsNow().filter(z=>z.tab==='outbound');
+    const rs=[];
+    const pushRow=(ids,label,actName,cls,bad)=>{
+      const t=outStat(ids);
+      const cum=`${pct(t.failRate)}<span class="val-sub">(${t.tech}/${fmt(t.n)})</span>`;
+      const w10=`${pct(t.ten.failRate)}<span class="val-sub">(${t.ten.tech}/${t.ten.n})</span>`;
+      rs.push({act:actName,c:cls,d:[label,fmt(t.n),diff(t.delta),cum,bad?`<span class="red"><b>${w10}</b></span>`:w10,statusTag(bad)]});
+    };
+    base.forEach((b,g)=>{
+      if(!inScope(g)) return;
+      pushRow(gids(g),b.q,'ogroup:'+g,'group',flagged.some(z=>z.g===g));
+      gids(g).forEach(i=>{
+        const bad=flagged.some(z=>z.line===i);
+        pushRow([i],lines[i].n,'line:'+i,'child'+(bad?' warn':''),bad);
+      });
+    });
+    const series=[
+      {n:'Outbound Volume',v:o.v,c:'#6d28d9',fill:1},
+      {n:'Nền cùng kỳ (B)',v:o.r,c:REF,ref:1},
+      {n:'Phiên lỗi kỹ thuật (OB03)',v:o.tv,c:'#dc2626',bar:1}
+    ];
+    charts.gout={s:series,i:11};
+    return alertBox('outbound')
+      + `<section class="panel"><div class="between pad"><div><h2>Chi tiết Outbound theo nhóm &amp; đầu số</h2><small>${scopeLabel()}: ${fmt(o.n)} phiên · Lỗi kỹ thuật lũy kế ${pct(o.failRate)} (${o.tech}/${fmt(o.n)})</small></div><small>Cửa sổ cảnh báo OB03: 10 phút gần nhất</small></div>${table(['Nhóm / Đầu số','Outbound Volume','So nền B','Lỗi kỹ thuật (lũy kế)','Lỗi kỹ thuật (10 phút)','Trạng thái'],rs)}</section>`
+      + `<section class="panel plot"><div class="plot-head"><h2>Outbound Volume &amp; Phiên lỗi kỹ thuật mỗi 30 phút</h2>${legend(series)}<button class="link" data-act="periods:out">Xem bảng số →</button></div><div class="graph" id="gout" tabindex="0" role="img" aria-label="Outbound Volume và lỗi kỹ thuật mỗi 30 phút"></div></section>`;
+  }
 };
-/* ===== ĐIỀU HƯỚNG ===== */
+
+/* ===== ĐỒ THỊ SVG ===== */
+const L=38,R=18;
+function draw(id){
+  const el=$(id); if(!el||!charts[id]) return;
+  const {s}=charts[id], w=el.clientWidth, h=el.clientHeight; if(!w) return;
+  const maxVal=Math.max(10,...s.flatMap(x=>x.v));
+  const step=Math.max(5,Math.ceil(maxVal/20)*5);
+  const X=i=>L+i*(w-L-R)/11;
+  const Y=n=>h-28-n*(h-40)/(4*step);
+  const path=v=>v.map((n,i)=>i?`C${X(i-.5)} ${Y(v[i-1])} ${X(i-.5)} ${Y(n)} ${X(i)} ${Y(n)}`:`M${X(0)} ${Y(n)}`).join('');
+  let grid='',ticks='';
+  for(let i=0;i<5;i++) grid+=`<path d="M${L} ${Y(i*step)}H${w-R}" stroke="#e2e8f0"/><text x="${L-8}" y="${Y(i*step)+4}" text-anchor="end">${i*step}</text>`;
+  for(let i=0;i<12;i++) if(w>640||i===11||(i!==10&&i%(w<420?4:2)===0)) ticks+=`<text x="${X(i)}" y="${h-7}" text-anchor="middle">${clock(i+1)}</text>`;
+  const body=s.map(x=>{
+    if(x.bar) return x.v.map((n,i)=>n?`<rect x="${X(i)-5}" y="${Y(n)}" width="10" height="${Math.max(2,Y(0)-Y(n))}" rx="2" fill="${x.c}" opacity=".85"/>`:'').join('');
+    return (x.fill?`<path d="${path(x.v)}V${Y(0)}H${L}Z" fill="url(#g-${id})"/>`:'')
+      + `<path d="${path(x.v)}" fill="none" stroke="${x.c}" stroke-width="${x.ref?1.8:2.6}" ${x.ref?'stroke-dasharray="4 4"':''}/>`
+      + (x.ref?'':x.v.map((n,i)=>`<circle cx="${X(i)}" cy="${Y(n)}" r="3.2" fill="${x.c}" stroke="#fff" stroke-width="1.5"/>`).join(''));
+  }).join('');
+  el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" fill="#64748b" font-size="11.5" aria-hidden="true"><defs><linearGradient id="g-${id}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${s[0].c}" stop-opacity=".16"/><stop offset="1" stop-color="${s[0].c}" stop-opacity="0"/></linearGradient></defs>${grid}${body}${ticks}</svg><div class="cur" hidden></div><div class="hint" hidden></div>`;
+  const hide=()=>el.querySelectorAll('.cur,.hint').forEach(x=>x.hidden=true);
+  const tip=(i,say)=>{
+    charts[id].i=i;
+    const [c,b]=el.querySelectorAll('.cur,.hint');
+    c.hidden=b.hidden=false; c.style.left=X(i)+'px';
+    b.innerHTML=`<b>${clock(i)}–${clock(i+1)}</b><br>`+s.map(x=>`${x.n}: <b>${x.v[i]}</b>`).join('<br>');
+    b.style.left=Math.max(84,Math.min(w-84,X(i)+(i<6?95:-95)))+'px';
+    if(say) $('live').textContent=b.innerText.replace(/\n/g,', ');
+  };
+  el.onpointermove=el.onpointerdown=e=>tip(Math.max(0,Math.min(11,Math.round((e.clientX-el.getBoundingClientRect().left-L)/(w-L-R)*11))));
+  el.onpointerleave=el.onblur=hide;
+  el.onfocus=()=>{if(el.matches(':focus-visible'))tip(charts[id].i,true)};
+  el.onkeydown=e=>{const m={ArrowLeft:-1,ArrowRight:1}[e.key];if(m){e.preventDefault();tip(Math.max(0,Math.min(11,charts[id].i+m)),true)}else if(e.key==='Escape')hide()};
+}
+
+/* ===== RENDER CHÍNH ===== */
+function render(){
+  $('scenario').style.display=st.inc?'inline-block':'none';
+  $('scenario').value=demo;
+  $('simFeedBtn').setAttribute('aria-pressed',st.lost);
+  $('simFeedBtn').textContent=st.lost?'Khôi phục nguồn Agent':'Giả lập mất nguồn Agent';
+  rows=buildRows();
+  charts={};
+  const al=alertsNow();
+  const cnt=t=>al.filter(a=>t==='overview'||a.tab===t).length;
+  const badge=n=>n?`<span class="badge" aria-label="${n} cảnh báo">${n}</span>`:'';
+  Object.entries(TABS).forEach(([k,t])=>{
+    const b=$('tab-'+k), on=k===st.tab;
+    b.innerHTML=icon(t[1],16)+t[0]+badge(cnt(k));
+    b.setAttribute('aria-selected',on);
+    b.tabIndex=on?0:-1;
+  });
+  $('view').setAttribute('aria-labelledby','tab-'+st.tab);
+  $('good').setAttribute('aria-pressed',!st.inc);
+  $('bad').setAttribute('aria-pressed',st.inc);
+  [...$('filter').children].forEach((b,i)=>b.setAttribute('aria-pressed',i-1===st.g));
+  $('bell').innerHTML=icon('bell',15)+'<span>Cảnh báo</span>'+badge(al.length);
+  $('src').className='dh'+(st.lost?' off':'');
+  $('src').innerHTML=`<i class="dot"></i><span>Data Health</span> <b>${st.lost?'3/4':'4/4'}</b>`;
+  $('h1').textContent=TABS[st.tab][2];
+  const scopeAlert=al.some(a=>inScope(a.g)&&(st.tab==='overview'||a.tab===st.tab));
+  $('health').innerHTML=scopeAlert?tag('Cần xử lý','bad'):(st.lost&&st.tab!=='outbound'?tag('Thiếu nguồn','miss'):tag('Ổn định'));
+  $('view').innerHTML=view[st.tab](inStat(picked().map(z=>z.x)),outStat(gids(st.g)));
+  Object.keys(charts).forEach(draw);
+}
+
+/* ===== DRILLDOWN MODALS ===== */
+function show(t,h){
+  if(!$('dlg').open){lastAct=document.activeElement&&document.activeElement.dataset.act;$('dlg').showModal()}
+  $('dt').textContent=t; $('body').innerHTML=h; $('dlg').scrollTop=0; $('dt').focus();
+}
+function outDetail(ids,title,extra){
+  const t=outStat(ids);
+  show(title,
+    '<h3>Lũy kế 08:00–14:00</h3>'
+    +items([
+      ['Outbound Volume (OB01) / Nền B',`${fmt(t.n)} / ${fmt(sum(t.r))} (${diff(t.delta)})`],
+      ['Lỗi kỹ thuật xác minh (OB03)',`${pct(t.failRate)} (${t.tech}/${fmt(t.n)})`],
+      ['Phiên chưa rõ kết quả',`${t.unk} phiên (giữ trong mẫu số OB03)`]
+    ])
+    +'<h3>Cửa sổ cảnh báo · 10 phút gần nhất (13:50–14:00)</h3>'
+    +items([
+      ['Tổng phiên (10 phút)',t.ten.n],
+      ['Lỗi kỹ thuật (10 phút)',`${pct(t.ten.failRate)} (${t.ten.tech}/${t.ten.n})`]
+    ])
+    +'<h3>Diễn biến 5 phút gần nhất (13:55–14:00)</h3>'
+    +items([
+      ['Lỗi kỹ thuật (5 phút)',`${pct(t.five.failRate)} (${t.five.tech}/${t.five.n})`]
+    ])
+    +'<p>5 phút gần nhất là tập con nằm trong cửa sổ 10 phút, dùng để theo dõi diễn biến mới và không cộng dồn với 10 phút. Tỷ lệ lỗi kỹ thuật không suy ra từ trạng thái bận hoặc khách không nghe máy.</p>'
+    +(extra||'')
+  );
+}
+
+const act={
+  plot(d){st.plot=d;render();document.querySelector('[data-act="plot:'+d+'"]').focus({preventScroll:true})},
+  summary(g){
+    const i=+g, x=rows[i], p=inStat([x]), o=outStat(gids(i));
+    const alert=alertsNow().find(a=>a.g===i||a.g<0);
+    show(`${x.q} · ${x.n}`,
+      '<h3>6 chỉ số MVP · Lũy kế đến 14:00</h3>'
+      +items([
+        ['Inbound Volume (IN01)',`${fmt(p.calls)} (${diff(p.delta)} vs nền ${fmt(sum(p.r))})`],
+        ['Inbound Answer Rate (IN02)',`${pct(p.rate)} (${fmt(p.ans)}/${fmt(p.calls)})`],
+        ['Outbound Volume (OB01)',`${fmt(o.n)} (${diff(o.delta)} vs nền ${fmt(sum(o.r))})`],
+        ['Lỗi kỹ thuật Outbound (OB03)',`${pct(o.failRate)} (${o.tech}/${fmt(o.n)})`],
+        ['Agent READY (14:00)',st.lost?'Chưa đủ dữ liệu':`${p.a[0]} người (trên ${sum(p.a)} login)`],
+        ['Mass Logout Rate · 5p (AG03)',st.lost?'Chưa đủ dữ liệu':`${pct(p.logoutRate)} (${p.logout}/${p.startLogin})`]
+      ])
+      +'<h3>Cửa sổ vận hành gần nhất</h3>'
+      +items([
+        ['Inbound 5 phút (trả lời / vào)',`${p.s[1]} / ${p.s[0]} (${pct(ratio(p.s[1],p.s[0]))})`],
+        ['Outbound 10 phút (lỗi / phiên)',`${o.ten.tech} / ${o.ten.n} (${pct(o.ten.failRate)})`]
+      ])
+      +(alert?btn('detail:'+alert.id,`Xem sự cố ${alert.id}`):'')
+      +btn('scope:'+i,`Lọc toàn bộ dashboard theo ${x.q}`)
+    );
+  },
+  scope(i){$('dlg').close();act.group(i);document.querySelector('[data-act="group:'+i+'"]').focus()},
+  close(){$('dlg').close()},
+  mode(v){go(st.tab,v==='1')},
+  tab(t){go(t,st.inc);$('tab-'+t).focus()},
+  group(g){st.g=+g;render();$('live').textContent='Đang lọc '+scopeLabel()},
+  loseToggle(){
+    st.lost=!st.lost;
+    if(!st.lost&&['feed','stale'].includes(demo)){st.inc=false;demo='base';location.hash=st.tab;taken.clear()}
+    render();
+    $('live').textContent=st.lost?'Đã giả lập mất nguồn Agent Status':'Đã khôi phục nguồn Agent Status';
+  },
+  lose(){act.loseToggle();act.sources()},
+  take(id){
+    const open=$('dlg').open; taken.add(id); render();
+    $('live').textContent='Đã tiếp nhận '+id;
+    if(open) act.detail(id);
+    else {const b=document.querySelector(`#view button[data-act="detail:${id}"]`);if(b)b.focus()}
+  },
+  detail(id){
+    const a=alertsNow().find(x=>x.id===id); if(!a) return;
+    const t=taken.has(id);
+    show(`${id} · ${a.dir}`,
+      `<p>${stateTag(id)}</p><h3>${a.title}</h3><p>${a.text}</p>`
+      +items([...a.time,...(t?[['14:00','Người trực đã tiếp nhận xử lý']]:[])])
+      +`<h3>Checklist xác minh trước khi đóng</h3><p>${a.check}</p>`
+      +`<small>Thao tác tiếp nhận chỉ mô phỏng trên trình duyệt, không gửi thông báo thật. Chuyển chế độ mô phỏng để đặt lại.</small>`
+      +(t?btn('close','Đóng'):btn('take:'+id,`Tiếp nhận ${id}`))
+    );
+  },
+  alerts(){
+    const al=alertsNow();
+    show('Cảnh báo đang mở',al.length
+      ?al.map(a=>`<div class="item"><div class="between"><small><b>${a.id}</b> · ${a.dir}</small>${stateTag(a.id)}</div><h3 style="margin:6px 0 2px">${a.title}</h3><p style="margin:0 0 6px;font-size:12.5px">${a.meta}</p><button class="link" style="padding-left:0" data-act="detail:${a.id}">Mở chi tiết →</button></div>`).join('')
+      :`<p>Không có cảnh báo nào đang mở.${st.lost?' Lưu ý: cảnh báo nhóm Agent tạm ngừng đánh giá do mất nguồn Agent Status.':''}</p>`
+    );
+  },
+  queue(i){
+    const x=rows[i], t=inStat([x]);
+    show(`Inbound · ${x.q} (${x.n})`,
+      '<h3>Lũy kế 08:00–14:00</h3>'
+      +items([
+        ['Inbound Volume (IN01) / Nền B',`${fmt(t.calls)} / ${fmt(sum(t.r))} (${diff(t.delta)})`],
+        ['Inbound Answer Rate (IN02)',`${pct(t.rate)} (${fmt(t.ans)}/${fmt(t.calls)})`]
+      ])
+      +'<h3>Cửa sổ gần nhất</h3>'
+      +items([
+        ['15 phút gần nhất / Nền B (IN04)',`${x.w15[1]} / ${x.w15[0]} lượt`],
+        ['5 phút gần nhất (13:55–14:00)',`${t.s[0]} lượt · Answer Rate ${pct(ratio(t.s[1],t.s[0]))} (${t.s[1]}/${t.s[0]})`]
+      ])
+      +'<p>Answer Rate tạm tính trên toàn bộ lượt gốc vào DID, bao gồm cuộc đang chờ và cuộc chưa kết thúc.</p>'
+      +incidentLinks(+i,'inbound')
+    );
+  },
+  ogroup(g){outDetail(gids(+g),'Outbound · '+base[g].q,incidentLinks(+g,'outbound'))},
+  line(i){outDetail([+i],`Đầu số ${lines[i].n} · ${base[lines[i].g].q}`,incidentLinks(lines[+i].g,'outbound',+i))},
+  periods(d){
+    const isIn=d==='in', p=isIn?inStat(picked().map(z=>z.x)):outStat(gids(st.g));
+    show(isIn?'Inbound Volume mỗi 30 phút':'Outbound Volume & Lỗi kỹ thuật mỗi 30 phút',
+      `<p>${scopeLabel()} · Trong ca / Nền cùng kỳ (B)${isIn?'':' / Lỗi kỹ thuật xác minh'}</p>`
+      +items(p.v.map((n,i)=>[clock(i)+'–'+clock(i+1),[n,p.r[i],...(isIn?[]:[p.tv[i]])].join(' / ')]))
+    );
+  },
+  agents(){
+    show('Agent theo nhóm nghiệp vụ · 14:00',
+      st.lost
+        ?`<p>${tag('Mất nguồn Agent Status','miss')}</p><p>Không hiển thị số liệu cũ như số hiện tại. Kiểm tra Data Health để xác minh tình trạng nguồn.</p>`+btn('sources','Mở Data Health')
+        :'<h3>Agent READY / Đang login &amp; Logout ngoài lịch (5 phút)</h3>'
+          +items(picked().map(({x})=>[x.q,`${x.a[0]} READY / ${sum(x.a)} login · Logout 5p: ${x.logout}/${x.startLogin}`]))
+          +'<p>Agent READY đếm số người phân biệt đang sẵn sàng nhận cuộc tại thời điểm xem (không dùng số người online thay thế). Mass Logout Rate (AG03) tính trên tập agent đã login ở đầu cửa sổ 5 phút.</p>'
+          +alertsNow().filter(x=>inScope(x.g)&&['logout','disc'].includes(x.k)).map(x=>btn('detail:'+x.id,`Xem sự cố ${x.id}`)).join('')
+    );
+  },
+  sources(){
+    const s=store[+(st.inc&&demo==='base')], ok=t=>tag('Đã nhận '+t);
+    show('Data Health · Tình trạng nguồn dữ liệu',
+      `<p>${st.lost?'1 trong 4 nguồn dữ liệu đang gián đoạn.':'Đủ 4/4 nguồn dữ liệu đang cập nhật.'} Data Health tách riêng với sự cố thoại để tránh cảnh báo nhầm khi pipeline trễ.</p>`
+      +items([
+        ['Trunk / PBX · Inbound Volume',ok('14:00:00')],
+        ['Telco CDRs · Chặng AGENT & mã lỗi',ok('13:59:32')],
+        ['RSA CallLog · Hợp nhất phiên Outbound',ok('13:59:58')],
+        ['Agent Status · READY & Logout',st.lost?tag(demo==='stale'?'Cập nhật trễ (13:54)':'Mất kết nối','miss'):ok('13:59:58')]
+      ])
+      +'<h3>Đối soát khử trùng phiên Outbound (RSA + Telco)</h3>'
+      +items([
+        ['Tổng bản ghi thô nhận được',fmt(s.raw)],
+        ['Thiếu SessionId (tách đối soát, không tính)',s.noid],
+        ['Trùng SessionId (đã hợp nhất)',s.dup],
+        ['Outbound Volume (OB01)',fmt(s.ses.length)]
+      ])
+      +btn('lose',st.lost?'Khôi phục nguồn Agent Status':'Giả lập mất nguồn Agent Status')
+    );
+  }
+};
+
+/* ===== ALERT RULES MODAL ===== */
+const $r=id=>document.getElementById('ar-'+id);
+const option=(v,t,sel)=>`<option value="${v}" ${v===sel?'selected':''}>${t}</option>`;
+let editing=-1,kind='drop';
+function openRules(k='drop',idx=configs.findIndex(z=>z.k===k)){
+  const r=idx>=0?configs[idx]:defaults(k);
+  editing=idx; kind=k;
+  const dlg=$('rules');
+  if(!dlg.open) dlg.showModal();
+  dlg.innerHTML=`<div class="between ar-title">
+    <div><small>Settings / CCH Call Monitor</small><h2>Alert Rules</h2></div>
+    <button type="button" class="close" aria-label="Đóng cài đặt" onclick="$('rules').close()">×</button>
+  </div>
+  <div class="ar-layout">
+    <aside>
+      <h3>Quy tắc cảnh báo</h3>
+      ${kinds.map(t=>`<button type="button" aria-pressed="${t===k}" onclick="openRules('${t}')">${RULES[t][0]}<small>${RULES[t][1]}</small></button>`).join('')}
+      <small>Thứ tự ưu tiên: Đầu số / Hotline &gt; Nhóm nghiệp vụ &gt; Mặc định chung. Trong cùng phạm vi, khung giờ riêng ưu tiên hơn Cả ngày.</small>
+    </aside>
+    <div class="ar-main">
+      <div class="between"><h3>${RULES[k][0]}</h3><button type="button" class="link" onclick="openRules(kind,-1)">+ Thêm cấu hình</button></div>
+      <div class="ar-profiles">${configs.map((z,i)=>z.k===k?`<button type="button" aria-pressed="${i===idx}" onclick="openRules(kind,${i})">${scopeName(z)}${z.on?'':' · Tắt'}</button>`:'').join('')}</div>
+      <form id="ar-form">
+        <div class="between">
+          <strong>${idx<0?'Tạo cấu hình mới':'Chỉnh sửa cấu hình'}</strong>
+          <label class="ar-switch"><input type="checkbox" id="ar-on" ${r.on?'checked':''}> Bật quy tắc</label>
+        </div>
+        <div class="ar-fields">
+          <label>Nhóm nghiệp vụ<select id="ar-g">${option(-1,'Tất cả nhóm',r.g)+base.map((x,i)=>option(i,x.q,r.g)).join('')}</select></label>
+          <label>${k==='out'?'Đầu số gọi ra':'Hotline (DID)'}<select id="ar-h"></select></label>
+          <label>Áp dụng từ (GMT+7)<input type="time" id="ar-from" value="${r.from}" required></label>
+          <label>Đến trước (GMT+7)<input type="time" id="ar-to" value="${r.to}" required></label>
+        </div>
+        <small>Hai mốc giờ giống nhau áp dụng Cả ngày. Hỗ trợ ca qua đêm. Chọn nhóm trước để giới hạn ${k==='out'?'đầu số':'hotline'}.</small>
+        <h3>Ngưỡng diễn tập · ${RULES[k][1]}</h3>
+        <div class="ar-fields">${RULES[k].slice(2).map(([t,v,lo,hi,step],i)=>`<label>${t}<input type="number" required min="${lo}" max="${hi}" step="${step||1}" value="${r.v[i]}" id="ar-v${i}"></label>`).join('')}</div>
+        <div class="ar-note" id="ar-note"></div>
+        <details open>
+          <summary>Thử nghiệm quy tắc (Dry-run) trước khi lưu</summary>
+          <div class="ar-fields">
+            <label>Giờ kiểm tra<input type="time" value="14:00" id="ar-testtime"></label>
+            ${cases[k][0].map((t,i)=>`<label>${t}<input type="number" id="ar-test${i}" value="${cases[k][1][i]}" min="0" step="${i===2&&['out','feed'].includes(k)?'0.1':1}"></label>`).join('')}
+          </div>
+          <div id="ar-preview" role="status"></div>
+        </details>
+        <div id="ar-msg" role="status"></div>
+        <div class="between ar-actions">
+          <button type="button" onclick="openRules(kind,editing)">Hoàn tác</button>
+          ${idx>=0?'<button type="button" class="red" id="ar-delete">Xóa cấu hình</button>':''}
+          <button class="primary" type="submit">Lưu &amp; áp dụng</button>
+        </div>
+        <small>Dashboard đánh giá quy tắc tại mốc 14:00 (lưu cục bộ trên trình duyệt). Bật chế độ “Có sự cố” trên thanh mô phỏng để kiểm chứng.</small>
+      </form>
+    </div>
+  </div>`;
+  const fill=h=>{const g=+$r('g').value;$r('h').innerHTML=option('','Tất cả',h)+(g<0?'':endpoints(k,g).map(x=>option(x,x,h)).join(''));$r('h').disabled=g<0};
+  fill(r.h);
+  $r('g').onchange=()=>{fill('');preview()};
+  const draft=()=>({k,g:+$r('g').value,h:$r('h').value,from:$r('from').value,to:$r('to').value,on:$r('on').checked,v:r.v.map((_,i)=>$r('v'+i).valueAsNumber)});
+  function preview(){
+    const d=draft(),t=$r('testtime').value,x=cases[k][1].map((_,i)=>$r('test'+i).valueAsNumber);
+    $r('msg').textContent='';
+    $r('note').textContent=validRule(d)?describe(d):'Kiểm tra lại giá trị ngưỡng hợp lệ.';
+    const valid=t&&validRule(d)&&x.every((n,i)=>$r('test'+i).validity.valid&&Number.isFinite(n)&&n>=0)&&(!['out','logout','disc'].includes(k)||x[1]<=x[0])&&(k!=='out'||x[2]<=100);
+    const [yes,why]=!valid?[false,'Số liệu thử không hợp lệ']:!activeAt(d,t)?[false,'Ngoài khung giờ áp dụng']:evaluateRule(d,x);
+    $r('preview').innerHTML=tag(yes?'Kích hoạt cảnh báo':'Không cảnh báo',yes?'bad':'')+' '+why;
+  }
+  $r('form').oninput=preview; preview();
+  const commit=(next,id,msg)=>{
+    configs=next;
+    try{localStorage.setItem(rulesKey,JSON.stringify(configs));volatile=false}catch{volatile=true}
+    render(); openRules(k,id);
+    $r('msg').textContent=msg+(volatile?' · Lưu tạm trong phiên này.':' · Đã cập nhật dashboard.');
+    $r('msg').scrollIntoView({block:'nearest'});
+  };
+  if(idx>=0) $r('delete').onclick=()=>{if(confirm('Xóa cấu hình này và quay về quy tắc cấp trên?'))commit(configs.filter((_,i)=>idx!==i),-1,'Đã xóa cấu hình')};
+  $r('form').onsubmit=e=>{
+    e.preventDefault();
+    const d=draft(), err=t=>{$r('msg').textContent=t;$r('msg').scrollIntoView({block:'nearest'})};
+    if(!validRule(d)) return err('Kiểm tra lại khung giờ và ngưỡng hợp lệ.');
+    const dup=configs.findIndex((z,i)=>i!==idx&&z.k===k&&z.g===d.g&&z.h===d.h&&allDay(z)===allDay(d)&&(allDay(d)||activeAt(d,z.from)||activeAt(z,d.from)));
+    if(dup>=0) return err('Trùng khung giờ với '+scopeName(configs[dup])+'. Hãy sửa cấu hình hiện có hoặc đổi khung giờ.');
+    const next=configs.slice(), id=idx<0?next.length:idx; next[id]=d;
+    commit(next,id,'Đã lưu cấu hình '+scopeName(d));
+  };
+  dlg.scrollTop=0;
+}
+
+/* ===== ĐIỀU HƯỚNG & SỰ KIỆN ===== */
 function go(tab,inc){location.hash=tab+(inc?'-incident':'');read()}
 function read(){
- const h=location.hash.slice(1),m=h.match(/^(overview|inbound|outbound)(-incident)?$/),tab=m?m[1]:'overview',inc=m?!!m[2]:h==='incident';
- if(inc!==st.inc){taken.clear();st.lost=false;demo='base'}
- const same=tab===st.tab&&inc===st.inc&&$('view').innerHTML;if(same)return;
- if(tab!==st.tab)scrollTo(0,0);
- st.tab=tab;st.inc=inc;if($('dlg').open)$('dlg').close();render();
+  const h=location.hash.slice(1), m=h.match(/^(overview|inbound|outbound)(-incident)?$/);
+  const tab=m?m[1]:'overview', inc=m?!!m[2]:h==='incident';
+  if(inc!==st.inc){taken.clear();st.lost=false;demo='base'}
+  const same=tab===st.tab&&inc===st.inc&&$('view').innerHTML;
+  if(same) return;
+  if(tab!==st.tab) scrollTo(0,0);
+  st.tab=tab; st.inc=inc;
+  if($('dlg').open) $('dlg').close();
+  render();
 }
 $('scenario').onchange=e=>{
- demo=e.target.value;st.g=-1;st.lost=demo==='feed'||demo==='stale';taken.clear();st.tab='overview';location.hash='overview-incident';render();
+  demo=e.target.value; st.g=-1; st.lost=(demo==='feed'||demo==='stale');
+  taken.clear(); st.tab='overview'; location.hash='overview-incident'; render();
 };
 $('tabs').innerHTML=Object.keys(TABS).map(k=>`<button role="tab" id="tab-${k}" aria-controls="view" data-act="tab:${k}"></button>`).join('');
 $('filter').innerHTML=['Tất cả',...base.map(x=>x.q)].map((n,i)=>`<button data-act="group:${i-1}">${n}</button>`).join('');
@@ -637,5 +1111,10 @@ $('tabs').onkeydown=e=>{const k=Object.keys(TABS),i=k.indexOf(st.tab),n={ArrowRi
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){const [f,a]=b.dataset.act.split(':');act[f](a)}});
 $('dlg').addEventListener('click',e=>{if(e.target!==$('dlg'))return;const r=$('dlg').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dlg').close()});
 $('dlg').addEventListener('close',()=>{if(lastAct&&(!document.activeElement||document.activeElement===document.body)){const b=document.querySelector(`button[data-act="${lastAct}"]`);if(b)b.focus()}});
-addEventListener('resize',()=>Object.keys(charts).forEach(draw));addEventListener('hashchange',read);read();if(location.hash==='#alert-rules')openRules();
-</script></body></html>
+addEventListener('resize',()=>Object.keys(charts).forEach(draw));
+addEventListener('hashchange',read);
+read();
+if(location.hash==='#alert-rules') openRules();
+</script>
+</body>
+</html>
