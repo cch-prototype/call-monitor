@@ -234,17 +234,39 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:4px 0 28px}
   .steps{grid-template-columns:1fr 1fr}
   .ar-fields{grid-template-columns:1fr}
 }
+
+.hl-wrap{position:relative;display:inline-flex;align-items:center}
+.hl-sep{color:var(--line-2);font-size:18px;font-weight:300;margin:0 2px 0 4px;user-select:none}
+.hl-btn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 11px;border-radius:9px;background:var(--soft);border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
+.hl-btn:hover{background:var(--surface);border-color:var(--line-2)}
+.hl-btn small{font-weight:500;color:var(--muted);font-size:12px}
+.hl-menu{position:absolute;top:calc(100% + 6px);left:0;width:270px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.18);padding:6px;display:none;z-index:35}
+.hl-menu.open{display:block}
+.hl-menu button{width:100%;text-align:left;padding:8px 10px;border-radius:8px;border:1px solid transparent;background:transparent;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:0}
+.hl-menu button:hover{background:var(--soft);border-color:transparent}
+.hl-menu button[aria-pressed="true"]{background:var(--primary-soft);border-color:var(--primary-line)}
+.hl-menu .hl-num{font-size:13px;font-weight:700;color:var(--ink);display:block}
+.hl-menu button[aria-pressed="true"] .hl-num{color:var(--primary)}
+.hl-menu .hl-desc{font-size:11.5px;color:var(--muted);display:block;font-weight:450}
+.hl-menu .hl-cnt{font-size:11px;font-weight:600;color:var(--muted);background:var(--soft);padding:2px 7px;border-radius:99px;white-space:nowrap}
 </style>
 </head>
 <body>
 
 <header>
   <div class="wrap">
-    <div class="brand">
-      <div class="mark" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12h2M9 7v10M14 4v16M19 9v6"/></svg>
+    <div class="row" style="gap:6px;flex-wrap:wrap">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12h2M9 7v10M14 4v16M19 9v6"/></svg>
+        </div>
+        <div>CCH <span>Call Monitor</span></div>
       </div>
-      <div>CCH <span>Call Monitor</span></div>
+      <span class="hl-sep" aria-hidden="true">/</span>
+      <div class="hl-wrap" id="hlWrap">
+        <button class="hl-btn" id="hlBtn" data-act="toggleHl" aria-haspopup="listbox" aria-expanded="false"></button>
+        <div class="hl-menu" id="hlMenu" role="listbox"></div>
+      </div>
     </div>
     <div class="hdr-actions">
       <span class="live-tag" id="liveTag"><i class="ldot"></i>14:00 GMT+7</span>
@@ -320,11 +342,71 @@ const $=id=>document.getElementById(id),
 const st={
   lang:localStorage.getItem('cch_lang')||'vi',
   theme:localStorage.getItem('cch_theme')||'light',
+  hl:'18006928',
   inc:false,demo:'base',lost:false,plot:'in',drawer:null,drawerArg:null,ruleKind:'drop'
 };
 const fmt=n=>n.toLocaleString(st.lang==='vi'?'vi-VN':'en-US');
 const pct=n=>Number.isFinite(n)?(st.lang==='vi'?n.toFixed(1).replace('.',','):n.toFixed(1))+'%':'—';
 const diff=d=>Number.isFinite(d)?`${d>=0?'↑':'↓'} ${pct(Math.abs(d))}`:'—';
+
+/* ===== MULTI-HOTLINE CATALOG (FPT RETAIL) ===== */
+const HOTLINES={
+  '18006928':{
+    num:'18006928',
+    viName:'Long Châu', enName:'Long Chau',
+    viDesc:'Tư vấn & Bán hàng', enDesc:'Advisory & Sales',
+    badLineIdx:3,
+    groups:[
+      {vi:'Thuốc',en:'Pharmacy',lineVi:'18006928 · Nhánh 1',lineEn:'18006928 · Line 1',v:[45,62,58,71,83,78,95,81,66,79,88,84],r:[42,53,59,61,74,73,82,74,68,70,78,80],a:[11,15,4],miss:21,open:3,s:[14,14,0],logout:0,disc:0,w15:[40,42,0],ans15:41,off:false},
+      {vi:'Vắc xin',en:'Vaccination',lineVi:'18006928 · Nhánh 2',lineEn:'18006928 · Line 2',v:[26,31,38,34,48,43,52,49,34,38,45,42],r:[21,29,32,37,40,43,47,40,37,35,38,41],a:[7,10,3],miss:13,open:2,s:[7,7,0],logout:0,disc:0,w15:[21,21,0],ans15:21,off:false},
+      {vi:'Xét nghiệm',en:'Lab Tests',lineVi:'18006928 · Nhánh 3',lineEn:'18006928 · Line 3',v:[12,16,14,23,25,21,27,20,19,24,22,26],r:[13,16,18,20,21,19,23,21,16,19,24,22],a:[4,5,1],miss:7,open:1,s:[4,3,1],logout:0,disc:0,w15:[11,13,0],ans15:12,off:false},
+      {vi:'CSKH',en:'Customer Care',lineVi:'18006928 · Nhánh 4',lineEn:'18006928 · Line 4',v:[22,28,31,35,39,34,41,38,30,33,36,35],r:[20,26,29,33,36,33,38,35,29,31,34,34],a:[6,8,2],miss:9,open:1,s:[6,6,0],logout:0,disc:0,w15:[17,18,0],ans15:17,off:false}
+    ],
+    lines:[
+      {g:0,n:'T-01',v:[24,31,30,34,36,29,27,33,35,38,36,34],r:[23,29,31,33,34,30,28,32,33,36,35,34],techTarget:8},
+      {g:0,n:'T-02',v:[14,18,19,21,22,17,16,20,21,22,20,21],r:[15,17,18,20,21,18,17,19,20,21,21,20],techTarget:4},
+      {g:1,n:'V-01',v:[18,22,24,26,25,20,18,23,25,26,24,25],r:[17,21,23,24,25,21,19,22,24,25,24,24],techTarget:6},
+      {g:1,n:'V-02',v:[22,30,34,38,36,28,24,32,38,40,38,42],r:[21,28,33,35,35,29,26,31,35,38,37,39],techTarget:8},
+      {g:2,n:'X-01',v:[10,13,14,16,15,12,11,14,15,16,15,16],r:[11,12,14,15,15,13,12,13,14,15,15,15],techTarget:4},
+      {g:2,n:'X-02',v:[6,8,9,11,10,8,7,9,10,11,10,12],r:[7,8,9,10,10,9,8,9,9,10,10,11],techTarget:2},
+      {g:3,n:'C-01',v:[16,20,22,24,25,21,19,22,23,25,24,24],r:[15,19,21,23,24,20,18,21,22,24,23,23],techTarget:4},
+      {g:3,n:'C-02',v:[10,12,13,15,16,13,12,14,15,16,15,15],r:[10,11,13,14,15,13,12,13,14,15,14,15],techTarget:2}
+    ]
+  },
+  '1800646455':{
+    num:'1800646455',
+    viName:'Tổng đài 247', enName:'Hotline 247',
+    viDesc:'Hỗ trợ đơn hàng & CSKH 24/7', enDesc:'24/7 Order & Care Support',
+    badLineIdx:1,
+    groups:[
+      {vi:'Hỗ trợ đơn hàng',en:'Order Support',lineVi:'1800646455 · Nhánh 1',lineEn:'1800646455 · Line 1',v:[18,24,26,30,32,29,34,31,27,29,31,30],r:[17,22,25,28,30,28,32,29,26,28,30,29],a:[6,9,2],miss:8,open:1,s:[5,5,0],logout:0,disc:0,w15:[14,15,0],ans15:15,off:false},
+      {vi:'Khiếu nại & Hỗ trợ nhanh',en:'Escalations',lineVi:'1800646455 · Nhánh 2',lineEn:'1800646455 · Line 2',v:[10,14,15,18,19,17,20,18,15,17,18,17],r:[10,13,14,17,18,16,19,17,15,16,17,17],a:[4,5,1],miss:5,open:1,s:[3,3,0],logout:0,disc:0,w15:[8,9,0],ans15:9,off:false}
+    ],
+    lines:[
+      {g:0,n:'H-01',v:[14,18,20,22,23,19,18,21,22,24,22,23],r:[14,17,19,21,22,19,18,20,21,23,21,22],techTarget:4},
+      {g:1,n:'K-01',v:[10,13,15,17,18,15,14,16,17,19,18,20],r:[10,12,14,16,17,15,14,15,16,18,17,19],techTarget:3}
+    ]
+  },
+  '18006601':{
+    num:'18006601',
+    viName:'FPT Shop', enName:'FPT Shop',
+    viDesc:'Tư vấn, Kỹ thuật & Bảo hành', enDesc:'Sales, Tech & Warranty',
+    badLineIdx:2,
+    groups:[
+      {vi:'Tư vấn mua hàng',en:'Sales Advisory',lineVi:'18006601 · Nhánh 1',lineEn:'18006601 · Line 1',v:[52,68,74,82,91,86,98,89,78,84,92,90],r:[49,64,71,78,86,82,92,85,75,80,88,86],a:[14,18,4],miss:24,open:4,s:[15,15,0],logout:0,disc:0,w15:[43,45,0],ans15:44,off:false},
+      {vi:'Hỗ trợ kỹ thuật',en:'Tech Support',lineVi:'18006601 · Nhánh 2',lineEn:'18006601 · Line 2',v:[24,30,33,38,42,39,45,41,34,37,40,39],r:[23,28,31,36,40,37,42,39,33,35,38,38],a:[7,9,2],miss:11,open:2,s:[7,7,0],logout:0,disc:0,w15:[19,20,0],ans15:19,off:false},
+      {vi:'CSKH & Bảo hành',en:'Care & Warranty',lineVi:'18006601 · Nhánh 3',lineEn:'18006601 · Line 3',v:[18,22,25,29,31,28,33,30,26,28,30,29],r:[17,21,24,27,29,27,31,28,25,27,29,28],a:[5,7,2],miss:8,open:1,s:[5,5,0],logout:0,disc:0,w15:[14,15,0],ans15:15,off:false}
+    ],
+    lines:[
+      {g:0,n:'F-01',v:[28,34,36,40,42,36,34,38,40,42,40,40],r:[27,33,35,39,40,35,33,37,39,41,39,39],techTarget:7},
+      {g:0,n:'F-02',v:[18,22,24,26,28,23,22,25,26,28,26,27],r:[18,21,23,25,27,23,21,24,25,27,25,26],techTarget:4},
+      {g:1,n:'F-03',v:[16,20,22,25,26,22,20,23,25,27,26,28],r:[15,19,21,24,25,21,19,22,24,26,25,27],techTarget:5},
+      {g:2,n:'F-04',v:[12,15,17,19,20,17,16,18,19,20,19,20],r:[12,14,16,18,19,16,15,17,18,19,18,19],techTarget:3}
+    ]
+  }
+};
+const curHl=()=>HOTLINES[st.hl]||HOTLINES['18006928'];
+const badA={a:[2,12,4],miss:48,open:18,s:[26,11,5],logout:12,ans15:22};
 
 /* ===== BILINGUAL DICTIONARY (ZERO INTERNAL CODES) ===== */
 const T={
@@ -334,12 +416,11 @@ const T={
     rulesBtn:'Cấu hình cảnh báo',
     themeTip:'Đổi giao diện Sáng / Tối',
     close:'Đóng',
-    groups:['Thuốc','Vắc xin','Xét nghiệm'],
-    lines:['18006928 · Nhánh 1','18006928 · Nhánh 2','18006928 · Nhánh 3'],
+    branchCnt:(n)=>`${n} nhánh`,
     heroOk:'Tổng đài vận hành bình thường',
-    heroOkSub:'Tổng đài 18006928 · Đồng bộ lúc 14:00:00 (GMT+7) · 4/4 nguồn dữ liệu ổn định.',
+    heroOkSub:(num,nm)=>`Tổng đài ${num} (${nm}) · Đồng bộ lúc 14:00:00 (GMT+7) · 4/4 nguồn dữ liệu ổn định.`,
     heroOff:(n)=>`Tổng đài bình thường (${n} nhánh đang ngoài giờ phục vụ)`,
-    heroOffSub:'Nhánh Vắc xin & Xét nghiệm đang áp dụng lịch nghỉ lễ · Không kích hoạt cảnh báo giả.',
+    heroOffSub:'Các nhánh nghỉ lễ đang áp dụng lịch tạm dừng · Không kích hoạt cảnh báo giả.',
     heroLost:'Chưa đủ dữ liệu để kết luận · Gián đoạn nguồn tổng đài viên',
     heroLostSub:'Không thể khẳng định bình thường khi thiếu nguồn tổng đài viên. Các chỉ số sẵn sàng và logout tạm hiển thị “Chưa đủ dữ liệu”.',
     heroBad:(n)=>`Đang có ${n} sự cố vận hành cần xử lý`,
@@ -349,7 +430,7 @@ const T={
     checkHealth:'Kiểm tra nguồn dữ liệu →',
     openTriage:'Xử lý sự cố →',
     triageShort:'Xử lý →',
-    svcHead:'Trạng thái theo nhánh · Tổng đài 18006928',
+    svcHead:(num,nm)=>`Trạng thái theo nhánh · ${num} (${nm})`,
     svcSub:'Cửa sổ thời gian thực (Gọi vào 15p · Gọi ra 10p · Tổng đài viên 5p) · Bấm vào từng nhánh để xem 5 chặng kỹ thuật & đầu số',
     svcHist:'Lịch sử: 08:00 → 14:00',
     offPill:'Ngoài giờ phục vụ',
@@ -377,12 +458,12 @@ const T={
     legErr:'Lỗi kỹ thuật gọi ra',
     footShift:(c,r,o,f)=>`Lũy kế 08:00–14:00 · Gọi vào: <b>${c}</b> (${r} trả lời) · Gọi ra: <b>${o}</b> (${f} lỗi kỹ thuật)`,
     footReady:(v)=>`Tổng đài viên sẵn sàng: <b>${v}</b>`,
-    footNote:'Tổng đài 18006928 (14:00 GMT+7) · Mức bình thường tính từ trung vị 4 kỳ hợp lệ cùng khung giờ · Thiếu nguồn hiển thị “Chưa đủ dữ liệu”, mẫu số 0 hiển thị “—”.',
+    footNote:(num)=>`Tổng đài ${num} (14:00 GMT+7) · Mức bình thường tính từ trung vị 4 kỳ hợp lệ cùng khung giờ · Thiếu nguồn hiển thị “Chưa đủ dữ liệu”, mẫu số 0 hiển thị “—”.`,
     stages:['','Chờ tiếp nhận','Đang xử lý','Đã gọi thử OK','Theo dõi ×2','Đã đóng'],
     stepLbls:[[1,'Phát hiện'],[2,'Tiếp nhận'],[3,'Gọi thử'],[4,'Theo dõi'],[5,'Đóng']],
     voiceTag:'Sự cố thoại',
     dataTag:'Sự cố dữ liệu',
-    allEcom:'Toàn hệ thống',
+    allEcom:'Toàn tổng đài',
     dataShort:'Dữ liệu',
     drGroupEye:(ln)=>`${ln} · Chi tiết nhánh & 5 chặng kỹ thuật`,
     drGroupTitle:(q)=>`Nhánh ${q}`,
@@ -464,18 +545,18 @@ const T={
     demoGroups:['Vận hành','Sự cố thoại','Sự cố dữ liệu'],
     presets:{
       normal:'Bình thường',
-      offhours:'Lịch nghỉ lễ (Nhánh 2 & 3)',
-      base:'Logout hàng loạt + Lỗi đầu số V-02',
-      drop:'Sụt giảm cuộc gọi vào (Thuốc)',
-      zero:'Mất hẳn cuộc gọi vào 5p (Thuốc)',
-      disc:'Tổng đài viên rớt kết nối (Vắc xin)',
+      offhours:'Lịch nghỉ lễ (Nhánh phụ)',
+      base:'Logout hàng loạt + Lỗi đầu số gọi ra',
+      drop:'Sụt giảm cuộc gọi vào (Nhánh 1)',
+      zero:'Mất hẳn cuộc gọi vào 5p (Nhánh 1)',
+      disc:'Tổng đài viên rớt kết nối (Nhánh 2)',
       feed:'Mất nguồn tổng đài viên',
-      both:'Lỗi đầu số V-02 + Mất nguồn tổng đài viên'
+      both:'Lỗi đầu số gọi ra + Mất nguồn dữ liệu'
     },
     presetShort:{
-      normal:'Bình thường',offhours:'Lịch nghỉ lễ',base:'Logout + Lỗi V-02',
+      normal:'Bình thường',offhours:'Lịch nghỉ lễ',base:'Logout + Lỗi gọi ra',
       drop:'Sụt gọi vào',zero:'Mất gọi vào 5p',disc:'Rớt kết nối',
-      feed:'Mất nguồn dữ liệu',both:'Lỗi V-02 + Mất nguồn'
+      feed:'Mất nguồn dữ liệu',both:'Lỗi gọi ra + Mất nguồn'
     },
     chatLbl:{crit:'KHẨN CẤP',warn:'CẢNH BÁO DỮ LIỆU',scope:'Phạm vi',sign:'Dấu hiệu',detail:'Chi tiết',layer:'Tầng nghi ngờ',status:'Trạng thái',link:'Mở nhanh'},
     layers:{
@@ -529,12 +610,11 @@ const T={
     rulesBtn:'Alert Rules',
     themeTip:'Switch Light / Dark theme',
     close:'Close',
-    groups:['Pharmacy','Vaccination','Lab Tests'],
-    lines:['18006928 · Line 1','18006928 · Line 2','18006928 · Line 3'],
+    branchCnt:(n)=>`${n} lines`,
     heroOk:'All hotline services operational',
-    heroOkSub:'Hotline 18006928 · Synced at 14:00:00 (GMT+7) · 4/4 data feeds healthy.',
+    heroOkSub:(num,nm)=>`Hotline ${num} (${nm}) · Synced at 14:00:00 (GMT+7) · 4/4 data feeds healthy.`,
     heroOff:(n)=>`Operational (${n} lines on scheduled off-hours)`,
-    heroOffSub:'Vaccination & Lab Tests are currently on holiday schedule · Alerting paused to prevent noise.',
+    heroOffSub:'Holiday schedule active on secondary lines · Alerting paused to prevent noise.',
     heroLost:'Insufficient data · Agent status feed disrupted',
     heroLostSub:'Cannot confirm full health while agent telemetry is offline. Ready and logout metrics are paused.',
     heroBad:(n)=>`${n} active operational incident${n>1?'s':''}`,
@@ -544,7 +624,7 @@ const T={
     checkHealth:'Check Data Health →',
     openTriage:'Open Triage →',
     triageShort:'Triage →',
-    svcHead:'Hotline Status · 18006928',
+    svcHead:(num,nm)=>`Hotline Status · ${num} (${nm})`,
     svcSub:'Real-time windows (Inbound 15m · Outbound 10m · Agents 5m) · Click any line for 5-stage diagnostics & outbound trunks',
     svcHist:'History: 08:00 → 14:00',
     offPill:'Off-hours',
@@ -572,7 +652,7 @@ const T={
     legErr:'Outbound tech errors',
     footShift:(c,r,o,f)=>`Shift 08:00–14:00 · Inbound: <b>${c}</b> (${r} answered) · Outbound: <b>${o}</b> (${f} tech errors)`,
     footReady:(v)=>`Agents Ready: <b>${v}</b>`,
-    footNote:'Hotline 18006928 (14:00 GMT+7) · Baseline computed from the median of 4 valid same-slot periods · Missing feeds show “Insufficient data”, zero denominator shows “—”.',
+    footNote:(num)=>`Hotline ${num} (14:00 GMT+7) · Baseline computed from the median of 4 valid same-slot periods · Missing feeds show “Insufficient data”, zero denominator shows “—”.`,
     stages:['','Triggered','Acknowledged','Test Call OK','Verifying ×2','Resolved'],
     stepLbls:[[1,'Detected'],[2,'Ack'],[3,'Test Call'],[4,'Verify'],[5,'Resolved']],
     voiceTag:'Voice Incident',
@@ -659,18 +739,18 @@ const T={
     demoGroups:['Operations','Voice Incidents','Data Incidents'],
     presets:{
       normal:'All Operational',
-      offhours:'Holiday Schedule (Lines 2 & 3)',
-      base:'Mass Logout + Trunk V-02 Errors',
-      drop:'Inbound Volume Drop (Pharmacy)',
-      zero:'Zero Inbound for 5m (Pharmacy)',
-      disc:'Agent Disconnects (Vaccination)',
+      offhours:'Holiday Schedule (Secondary Lines)',
+      base:'Mass Logout + Outbound Trunk Errors',
+      drop:'Inbound Volume Drop (Line 1)',
+      zero:'Zero Inbound for 5m (Line 1)',
+      disc:'Agent Disconnects (Line 2)',
       feed:'Agent Data Feed Offline',
-      both:'Trunk V-02 Errors + Agent Feed Offline'
+      both:'Outbound Trunk Errors + Feed Offline'
     },
     presetShort:{
-      normal:'Operational',offhours:'Holiday Schedule',base:'Logout + V-02 Error',
+      normal:'Operational',offhours:'Holiday Schedule',base:'Logout + Trunk Error',
       drop:'Inbound Drop',zero:'Zero Inbound 5m',disc:'Agent Disconnects',
-      feed:'Data Feed Offline',both:'V-02 + Feed Offline'
+      feed:'Data Feed Offline',both:'Trunk + Feed Offline'
     },
     chatLbl:{crit:'CRITICAL',warn:'DATA WARNING',scope:'Scope',sign:'Symptom',detail:'Details',layer:'Suspected Layer',status:'Status',link:'Direct Link'},
     layers:{
@@ -720,27 +800,14 @@ const T={
   }
 };
 const L=()=>T[st.lang];
+const gName=(gObj)=>st.lang==='vi'?gObj.vi:gObj.en;
+const gLine=(gObj)=>st.lang==='vi'?gObj.lineVi:gObj.lineEn;
+const hlName=(h)=>st.lang==='vi'?h.viName:h.enName;
+const hlDesc=(h)=>st.lang==='vi'?h.viDesc:h.enDesc;
 
-/* ===== TELEMETRY DATA MODEL ===== */
-const base=[
-  {v:[45,62,58,71,83,78,95,81,66,79,88,84],r:[42,53,59,61,74,73,82,74,68,70,78,80],a:[11,15,4],miss:21,open:3,s:[14,14,0],logout:0,disc:0,w15:[40,42,0],ans15:41,off:false},
-  {v:[26,31,38,34,48,43,52,49,34,38,45,42],r:[21,29,32,37,40,43,47,40,37,35,38,41],a:[7,10,3],miss:13,open:2,s:[7,7,0],logout:0,disc:0,w15:[21,21,0],ans15:21,off:false},
-  {v:[12,16,14,23,25,21,27,20,19,24,22,26],r:[13,16,18,20,21,19,23,21,16,19,24,22],a:[4,5,1],miss:7,open:1,s:[4,3,1],logout:0,disc:0,w15:[11,13,0],ans15:12,off:false}
-];
-const badA={a:[2,12,4],miss:48,open:18,s:[26,11,5],logout:12,ans15:22};
-const lines=[
-  {g:0,n:'T-01',v:[24,31,30,34,36,29,27,33,35,38,36,34],r:[23,29,31,33,34,30,28,32,33,36,35,34],techTarget:8},
-  {g:0,n:'T-02',v:[14,18,19,21,22,17,16,20,21,22,20,21],r:[15,17,18,20,21,18,17,19,20,21,21,20],techTarget:4},
-  {g:1,n:'V-01',v:[18,22,24,26,25,20,18,23,25,26,24,25],r:[17,21,23,24,25,21,19,22,24,25,24,24],techTarget:6},
-  {g:1,n:'V-02',v:[22,30,34,38,36,28,24,32,38,40,38,42],r:[21,28,33,35,35,29,26,31,35,38,37,39],techTarget:8},
-  {g:2,n:'X-01',v:[10,13,14,16,15,12,11,14,15,16,15,16],r:[11,12,14,15,15,13,12,13,14,15,15,15],techTarget:4},
-  {g:2,n:'X-02',v:[6,8,9,11,10,8,7,9,10,11,10,12],r:[7,8,9,10,10,9,8,9,9,10,10,11],techTarget:2}
-];
-const BADLINE=3;
-
-function buildOutbound(inc){
+function buildOutboundFor(hl, inc){
   const raw=[];
-  lines.forEach((l,li)=>{
+  hl.lines.forEach((l,li)=>{
     const total=sum(l.v), techSet=new Set();
     for(let idx=0;idx<l.techTarget;idx++) techSet.add(Math.floor((idx+.5)*(total-16)/l.techTarget));
     let k=0;
@@ -748,7 +815,7 @@ function buildOutbound(inc){
       for(let j=0;j<n;j++,k++){
         const t=i*30+30*(j+.5)/n;
         let o=techSet.has(k)?'tech':(k%19===0?'unk':'ok');
-        if(inc && li===BADLINE && t>=350){
+        if(inc && li===hl.badLineIdx && t>=350){
           const pos=j-(n-14), inHalf=pos%7;
           o=inHalf<5?'tech':(inHalf===5?'unk':'ok');
         }
@@ -763,7 +830,8 @@ function buildOutbound(inc){
   const ses=[...new Map(valid.map(x=>[x.sid,x])).values()];
   return {raw:raw.length,noid:raw.length-valid.length,dup:valid.length-ses.length,ses};
 }
-const store=[buildOutbound(false),buildOutbound(true)];
+const storeByHl={};
+Object.keys(HOTLINES).forEach(k=>{storeByHl[k]=[buildOutboundFor(HOTLINES[k],false),buildOutboundFor(HOTLINES[k],true)]});
 
 const ruleVals={drop:[30,10,34,5],zero:[10],out:[10,3,5,10],logout:[20,5],disc:[10,3],feed:[2,3,3]};
 const ruleOn={drop:true,zero:true,out:true,logout:true,disc:true,feed:true};
@@ -771,8 +839,7 @@ const dryVals={drop:[49,28,5],zero:[14,0],out:[14,10,2],logout:[30,12],disc:[20,
 
 const lifecycle=new Map(), incLogs=new Map();
 let rows=[], chartSeries=[];
-const gids=g=>lines.map((_,i)=>i).filter(i=>g<0||lines[i].g===g);
-const groupSlugs=['line-1','line-2','line-3'];
+const gids=g=>curHl().lines.map((_,i)=>i).filter(i=>g<0||curHl().lines[i].g===g);
 
 function inStat(list){
   const add=k=>list[0][k].map((_,i)=>sum(list.map(x=>x[k][i]))),
@@ -783,9 +850,9 @@ function inStat(list){
 }
 const tally=a=>{const tech=a.filter(x=>x.o==='tech').length;return {n:a.length,tech,failRate:ratio(tech,a.length)}};
 function outStat(ids){
-  const ses=store[+(st.inc && ['base','both'].includes(st.demo))].ses.filter(x=>ids.includes(x.li));
+  const hl=curHl(), ses=storeByHl[st.hl][+(st.inc && ['base','both'].includes(st.demo))].ses.filter(x=>ids.includes(x.li));
   const slot=f=>Array.from({length:12},(_,i)=>ses.filter(x=>Math.floor(x.t/30)===i && f(x)).length);
-  const r=lines[0].r.map((_,i)=>sum(ids.map(j=>lines[j].r[i])));
+  const r=hl.lines[0].r.map((_,i)=>sum(ids.map(j=>hl.lines[j].r[i])));
   return {...tally(ses),five:tally(ses.filter(x=>x.t>=355)),ten:tally(ses.filter(x=>x.t>=350)),v:slot(()=>true),tv:slot(x=>x.o==='tech'),r,delta:100*(ses.length/sum(r)-1)};
 }
 
@@ -803,39 +870,40 @@ function evalRule(k,[n,x,y]){
 }
 
 function buildRows(){
-  return base.map((x,i)=>{
+  const hl=curHl();
+  return hl.groups.map((x,i)=>{
     const r={...x,startLogin:sum(x.a)};
     if(!st.inc) return r;
-    if(i===0 && st.demo==='base') return {...r,...badA};
-    if(i===0 && st.demo==='drop') return {...r,v:[...x.v.slice(0,11),54],s:[9,8,1],w15:[49,28,5],ans15:26};
-    if(i===0 && st.demo==='zero') return {...r,v:[...x.v.slice(0,11),68],s:[0,0,0],w15:[40,0,5],ans15:0};
-    if(i===1 && st.demo==='disc') return {...r,a:[4,10,6],disc:3};
-    if(i>0 && st.demo==='offhours') return {...r,off:true,w15:[0,0,0],ans15:0,s:[0,0,0],a:[0,0,0],startLogin:0};
+    if(i===0 && st.demo==='base') return {...r,a:[Math.max(1,x.a[0]-9),x.a[1],x.a[2]],miss:x.miss+27,open:x.open+15,logout:Math.min(sum(x.a),Math.max(6,Math.round(sum(x.a)*0.4))),ans15:Math.round(x.w15[1]*0.52)};
+    if(i===0 && st.demo==='drop') return {...r,v:[...x.v.slice(0,11),Math.max(20,x.v[11]-30)],s:[9,8,1],w15:[Math.max(40,x.w15[0]),Math.round(Math.max(40,x.w15[0])*0.57),5],ans15:24};
+    if(i===0 && st.demo==='zero') return {...r,v:[...x.v.slice(0,11),Math.max(10,x.v[11]-16)],s:[0,0,0],w15:[Math.max(40,x.w15[0]),0,5],ans15:0};
+    if(i===1 && st.demo==='disc') return {...r,a:[Math.max(1,x.a[0]-3),x.a[1],x.a[2]+3],disc:Math.max(3,Math.round(sum(x.a)*0.15))};
+    if((i===1||i===2) && st.demo==='offhours') return {...r,off:true,w15:[0,0,0],ans15:0,s:[0,0,0],a:[0,0,0],startLogin:0};
     return r;
   });
 }
 
 function alertsNow(){
-  const t=L(), list=[];
+  const t=L(), hl=curHl(), list=[];
   const push=(k,g,ln,inp,slug,title,layer,check,line=-1)=>{
     const [hit,why]=evalRule(k,inp); if(!hit) return;
     const isData=k==='feed', stage=lifecycle.get(slug)||1;
-    const scopeTxt=g<0?t.allEcom:`${t.groups[g]} (${ln})`;
+    const scopeTxt=g<0?`${t.allEcom} (${hl.num})`:`${gName(hl.groups[g])} (${ln})`;
     const deepLink=`https://cch-prototype.github.io/call-monitor/#incident/${slug}`;
     const c=t.chatLbl;
     const chat=`[${isData?c.warn:c.crit}]\n${c.scope}: ${scopeTxt}\n${c.sign}: ${title}\n${c.detail}: ${why}\n${c.layer}: ${layer}\n${c.status}: ${t.stages[stage]}\n${c.link}: ${deepLink}`;
-    list.push({id:slug,k,g,h:ln,line,isData,stage,title:`${g<0?t.allEcom:t.groups[g]} · ${title}`,meta:why,layer,check,chat});
+    list.push({id:slug,k,g,h:ln,line,isData,stage,title:`${g<0?t.allEcom:gName(hl.groups[g])} · ${title}`,meta:why,layer,check,chat});
   };
   rows.forEach((x,g)=>{
     if(x.off) return;
-    const ln=t.lines[g], prior=list.length;
+    const ln=gLine(x), prior=list.length;
     push('zero',g,ln,[Math.round(x.r[11]/6),x.s[0]],`inbound-zero-${g+1}`,t.incText.zeroT,t.layers.trunkIvr,t.incText.zeroC(ln));
     if(prior===list.length) push('drop',g,ln,x.w15,`inbound-drop-${g+1}`,t.incText.dropT(pct(ratio(x.w15[0]-x.w15[1],x.w15[0]))),t.layers.trunkIvr,t.incText.dropC(ln));
     if(!st.lost) push('logout',g,ln,[x.startLogin,x.logout],`mass-logout-${g+1}`,t.incText.loT(x.logout,x.startLogin),t.layers.agentSess,t.incText.loC);
     if(!st.lost||st.demo==='disc') push('disc',g,ln,[x.startLogin,x.disc],`agent-disconnect-${g+1}`,t.incText.dcT(x.disc,x.startLogin),t.layers.agentNet,t.incText.dcC);
     if(st.lost) push('feed',g,ln,st.demo==='stale'?[0,6,1]:[2,1,1],`data-feed-${g+1}`,t.incText.fdT(st.demo==='stale'),t.layers.dataFeed,t.incText.fdC);
   });
-  lines.forEach((l,i)=>{
+  hl.lines.forEach((l,i)=>{
     if(rows[l.g]?.off) return;
     const ten=outStat([i]).ten;
     push('out',l.g,l.n,[ten.n,ten.tech,2],`outbound-${l.n.toLowerCase()}`,t.incText.obT(l.n,ten.tech,ten.n),t.layers.outbound,t.incText.obC(l.n),i);
@@ -845,7 +913,7 @@ function alertsNow(){
     const c=t.chatLbl, slug='agent-feed-outage', stage=lifecycle.get(slug)||1;
     const title=t.incText.fdT(st.demo==='stale');
     const shared={...feeds[0],g:-1,h:t.src4,id:slug,stage,title:`${t.allEcom} · ${title}`,
-      chat:`[${c.warn}]\n${c.scope}: ${t.allEcom}\n${c.sign}: ${title}\n${c.detail}: ${feeds[0].meta}\n${c.layer}: ${t.layers.dataFeed}\n${c.status}: ${t.stages[stage]}\n${c.link}: https://cch-prototype.github.io/call-monitor/#incident/${slug}`};
+      chat:`[${c.warn}]\n${c.scope}: ${t.allEcom} (${hl.num})\n${c.sign}: ${title}\n${c.detail}: ${feeds[0].meta}\n${c.layer}: ${t.layers.dataFeed}\n${c.status}: ${t.stages[stage]}\n${c.link}: https://cch-prototype.github.io/call-monitor/#incident/${slug}`};
     return [...list.filter(x=>!x.isData),shared];
   }
   return list;
@@ -863,6 +931,12 @@ function applyTheme(){
     :'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 }
 
+function renderHotlinePicker(){
+  const t=L(), hl=curHl();
+  $('hlBtn').innerHTML=`<span>${hl.num}</span><small>· ${hlName(hl)}</small><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>`;
+  $('hlMenu').innerHTML=Object.values(HOTLINES).map(h=>`<button aria-pressed="${h.num===st.hl}" data-act="setHl:${h.num}"><span><span class="hl-num">${h.num} · ${hlName(h)}</span><span class="hl-desc">${hlDesc(h)}</span></span><span class="hl-cnt">${t.branchCnt(h.groups.length)}</span></button>`).join('');
+}
+
 function renderDemoMenu(){
   const t=L(), curKey=!st.inc?'normal':st.demo;
   const groups=[
@@ -875,16 +949,17 @@ function renderDemoMenu(){
 }
 
 function render(){
-  const t=L();
+  const t=L(), hl=curHl();
   document.title=t.title;
   applyTheme();
+  renderHotlinePicker();
   $('langVi').setAttribute('aria-pressed',st.lang==='vi');
   $('langEn').setAttribute('aria-pressed',st.lang==='en');
   $('dhBtn').className='dh-btn'+(st.lost?' off':'');
   $('dhBtn').innerHTML=`<span class="pulse"></span>${t.dhBtn(!st.lost)}`;
   $('rulesBtn').textContent=t.rulesBtn;
   $('closeDrBtn').setAttribute('aria-label',t.close);
-  $('svcHead').textContent=t.svcHead;
+  $('svcHead').textContent=t.svcHead(hl.num,hlName(hl));
   $('svcSub').textContent=t.svcSub;
   $('svcHist').textContent=t.svcHist;
   $('chartHead').textContent=t.chartHead;
@@ -892,7 +967,7 @@ function render(){
   $('plotOut').textContent=t.plotOut;
   $('plotIn').setAttribute('aria-pressed',st.plot==='in');
   $('plotOut').setAttribute('aria-pressed',st.plot==='out');
-  $('footNote').textContent=t.footNote;
+  $('footNote').textContent=t.footNote(hl.num);
   renderDemoMenu();
 
   rows=buildRows();
@@ -906,7 +981,7 @@ function render(){
     ?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>'
     :'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>';
   const heroTitle=voiceOpen.length&&st.lost?t.heroBoth(voiceOpen.length):voiceOpen.length?t.heroBad(voiceOpen.length):st.lost?t.heroLost:offCount?t.heroOff(offCount):t.heroOk;
-  const heroSub=voiceOpen.length&&st.lost?t.heroBothSub:voiceOpen.length?t.heroBadSub:st.lost?t.heroLostSub:offCount?t.heroOffSub:t.heroOkSub;
+  const heroSub=voiceOpen.length&&st.lost?t.heroBothSub:voiceOpen.length?t.heroBadSub:st.lost?t.heroLostSub:offCount?t.heroOffSub:t.heroOkSub(hl.num,hlName(hl));
 
   $('hero').className='hero '+heroCls;
   $('demoFab').className='demo-fab'+(heroCls==='bad'?' hot':heroCls==='miss'?' warn':'');
@@ -928,7 +1003,7 @@ function render(){
 
   // BLOCK 2: HOTLINE SERVICE ROWS
   $('services').innerHTML=rows.map((x,i)=>{
-    const q=t.groups[i], ln=t.lines[i];
+    const q=gName(x), ln=gLine(x);
     if(x.off){
       return `<button class="svc off" data-act="drawer:group:${i}">
         <span class="svc-name"><span class="svc-dot"></span><span><span class="svc-title">${q}<span class="off-pill">${t.offPill}</span></span><span class="svc-line">${ln} · ${t.offLineSub}</span></span></span>
@@ -945,7 +1020,7 @@ function render(){
     const inHot=open.some(a=>a.g===i&&['drop','zero'].includes(a.k));
     const outHot=open.some(a=>a.g===i&&a.k==='out');
     const loHot=open.some(a=>a.g===i&&['logout','disc'].includes(a.k));
-    const groupLines=gids(i).map(li=>({name:lines[li].n,...outStat([li]).ten}));
+    const groupLines=gids(i).map(li=>({name:hl.lines[li].n,...outStat([li]).ten}));
     groupLines.sort((a,b)=>(b.failRate||0)-(a.failRate||0)||b.tech-a.tech);
     const worst=groupLines[0];
     const smallSample=x.w15[1]<100;
@@ -1010,7 +1085,7 @@ function openDrawer(type,arg=null,skipHash=false){
   $('backdrop').classList.add('open'); $('drawer').classList.add('open');
   if(!skipHash){
     if(type==='inc'&&arg) setHash('incident/'+arg);
-    else if(type==='group') setHash('line/'+(groupSlugs[+arg]||arg));
+    else if(type==='group') setHash('line-'+(+arg+1));
     else if(type==='health') setHash('health');
     else if(type==='rules') setHash('rules');
   }
@@ -1023,9 +1098,9 @@ function closeDrawer(skipHash=false){
 }
 
 function renderDrawer(){
-  const t=L(), al=alertsNow(), open=al.filter(a=>a.stage<5);
+  const t=L(), hl=curHl(), al=alertsNow(), open=al.filter(a=>a.stage<5);
   if(st.drawer==='group'){
-    const g=+st.drawerArg, x=rows[g], q=t.groups[g], ln=t.lines[g], p=inStat([x]), o=outStat(gids(g));
+    const g=Math.min(+st.drawerArg,rows.length-1), x=rows[g], q=gName(x), ln=gLine(x), p=inStat([x]), o=outStat(gids(g));
     const gAlerts=open.filter(a=>a.g===g||a.g<0);
     const trunkBad=gAlerts.some(a=>['drop','zero','out'].includes(a.k));
     const ivrBad=gAlerts.some(a=>a.k==='zero');
@@ -1048,7 +1123,7 @@ function renderDrawer(){
         <h3>${t.drObTitle(q)}</h3>
         <table class="mini-tbl">
           <thead><tr><th>${t.thLine}</th><th>${t.th10}</th><th>${t.th5}</th><th>${t.thShift}</th></tr></thead>
-          <tbody>${gids(g).map(li=>{const d=outStat([li]), hot=open.some(a=>a.line===li);return `<tr><td><b>${lines[li].n}</b></td><td class="${hot?'red':''}"><b>${pct(d.ten.failRate)}</b> <small>(${d.ten.tech}/${d.ten.n})</small></td><td>${pct(d.five.failRate)} <small>(${d.five.tech}/${d.five.n})</small></td><td>${pct(d.failRate)} <small>(${d.tech}/${d.n})</small></td></tr>`}).join('')}</tbody>
+          <tbody>${gids(g).map(li=>{const d=outStat([li]), hot=open.some(a=>a.line===li);return `<tr><td><b>${hl.lines[li].n}</b></td><td class="${hot?'red':''}"><b>${pct(d.ten.failRate)}</b> <small>(${d.ten.tech}/${d.ten.n})</small></td><td>${pct(d.five.failRate)} <small>(${d.five.tech}/${d.five.n})</small></td><td>${pct(d.failRate)} <small>(${d.tech}/${d.n})</small></td></tr>`}).join('')}</tbody>
         </table>
       </div>
       <div class="dr-sec">
@@ -1068,7 +1143,7 @@ function renderDrawer(){
     const nextStage=s<5?s+1:2;
     const switcher=al.length>1?`<div class="inc-switcher">${al.map(z=>{
       const dotCls=z.stage===5?'done':z.isData?'miss':z.stage>1?'wip':'';
-      const lbl=z.g<0?t.dataShort:t.groups[z.g];
+      const lbl=z.g<0?t.dataShort:gName(hl.groups[z.g]);
       return `<button aria-pressed="${z.id===a.id}" data-act="drawer:inc:${z.id}"><span class="sdot ${dotCls}"></span>${lbl}</button>`;
     }).join('')}</div>`:'';
     $('drEyebrow').textContent=t.drIncEye(a.layer);
@@ -1094,7 +1169,7 @@ function renderDrawer(){
       </div>`;
   }
   else if(st.drawer==='health'){
-    const s=store[+(st.inc&&['base','both'].includes(st.demo))];
+    const s=storeByHl[st.hl][+(st.inc&&['base','both'].includes(st.demo))];
     $('drEyebrow').textContent=t.drHealthEye;
     $('drTitle').textContent=t.drHealthTitle(st.lost);
     $('drBody').innerHTML=`
@@ -1148,6 +1223,16 @@ function renderDrawer(){
 }
 
 const act={
+  toggleHl(){
+    const open=$('hlMenu').classList.toggle('open');
+    $('hlBtn').setAttribute('aria-expanded',open);
+  },
+  setHl(num){
+    st.hl=num;
+    $('hlMenu').classList.remove('open');
+    $('hlBtn').setAttribute('aria-expanded','false');
+    lifecycle.clear();incLogs.clear();closeDrawer();render();
+  },
   lang(v){st.lang=v;localStorage.setItem('cch_lang',v);render()},
   toggleTheme(){st.theme=st.theme==='dark'?'light':'dark';localStorage.setItem('cch_theme',st.theme);render()},
   plot(d){st.plot=d;render()},
@@ -1172,10 +1257,11 @@ const act={
 
 document.addEventListener('click',e=>{
   if(!e.target.closest('#demoDock')) $('demoPop').classList.remove('open');
+  if(!e.target.closest('#hlWrap')){$('hlMenu').classList.remove('open');$('hlBtn').setAttribute('aria-expanded','false');}
   const b=e.target.closest('[data-act]'); if(!b) return;
   const p=b.dataset.act.split(':'); act[p[0]](...p.slice(1));
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.drawer)closeDrawer()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(st.drawer)closeDrawer();$('hlMenu').classList.remove('open');$('demoPop').classList.remove('open');}});
 addEventListener('resize',drawChart);
 
 function applyHash(){
@@ -1185,9 +1271,9 @@ function applyHash(){
     const id=h.slice(9);
     if(!st.inc){st.inc=true;st.demo='base';render();}
     openDrawer('inc',id,true);
-  }else if(h.startsWith('line/')){
-    const idx=groupSlugs.indexOf(h.slice(5));
-    openDrawer('group',idx>=0?idx:0,true);
+  }else if(h.startsWith('line-')){
+    const idx=Math.max(0,(+h.slice(5)||1)-1);
+    openDrawer('group',idx,true);
   }else if(h==='health'){openDrawer('health',null,true)}
   else if(h==='rules'){openDrawer('rules',null,true)}
 }
