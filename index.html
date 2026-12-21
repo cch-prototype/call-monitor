@@ -269,7 +269,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:4px 0 28px}
       </div>
     </div>
     <div class="hdr-actions">
-      <span class="live-tag" id="liveTag"><i class="ldot"></i>14:00 GMT+7</span>
+      <span class="live-tag" id="liveTag"><i class="ldot"></i>14:00 GMT+7 · Mẫu</span>
       <button class="dh-btn" id="dhBtn" data-act="drawer:health"></button>
       <button id="rulesBtn" data-act="drawer:rules"></button>
       <div class="seg" role="group" aria-label="Language">
@@ -418,6 +418,11 @@ const T={
     close:'Đóng',
     branchCnt:(n)=>`${n} nhánh`,
     heroOk:'Tổng đài vận hành bình thường',
+    heroStillBreached:'Đã đóng hồ sơ nhưng chỉ số vẫn vượt ngưỡng',
+    heroStillBreachedSub:'Sự cố đã được đánh dấu đóng trong ca, nhưng số liệu thời gian thực bên dưới chưa phục hồi. Cần kiểm tra lại trước khi kết thúc ca.',
+    incNotFound:'Không tìm thấy sự cố này',
+    incNotFoundSub:(id)=>`Liên kết “${id}” không khớp sự cố nào ở tổng đài và kịch bản hiện tại. Hệ thống không tự mở sự cố khác để tránh xử lý nhầm.`,
+    backOverview:'Về trang tổng quan',
     heroOkSub:(num,nm)=>`Tổng đài ${num} (${nm}) · Đồng bộ lúc 14:00:00 (GMT+7) · 4/4 nguồn dữ liệu ổn định.`,
     heroOff:(n)=>`Tổng đài bình thường (${n} nhánh đang ngoài giờ phục vụ)`,
     heroOffSub:'Các nhánh nghỉ lễ đang áp dụng lịch tạm dừng · Không kích hoạt cảnh báo giả.',
@@ -442,7 +447,7 @@ const T={
     mAns:'Tỷ lệ trả lời (15p)',
     mOb:'Lỗi gọi ra · Đầu số xấu nhất',
     mAg:'Sẵn sàng · Logout 5p',
-    vsBase:(n)=>`so với mức thường ${n}`,
+    vsBase:(n)=>`· Thường ${n}`,
     callsWord:(a,b)=>`${a}/${b} cuộc`,
     smallSample:'Mẫu nhỏ',
     sessions10m:(nm,t,n)=>`${nm}: ${t}/${n} phiên (10p)`,
@@ -458,7 +463,7 @@ const T={
     legErr:'Lỗi kỹ thuật gọi ra',
     footShift:(c,r,o,f)=>`Lũy kế 08:00–14:00 · Gọi vào: <b>${c}</b> (${r} trả lời) · Gọi ra: <b>${o}</b> (${f} lỗi kỹ thuật)`,
     footReady:(v)=>`Tổng đài viên sẵn sàng: <b>${v}</b>`,
-    footNote:(num)=>`Tổng đài ${num} (14:00 GMT+7) · Mức bình thường tính từ trung vị 4 kỳ hợp lệ cùng khung giờ · Thiếu nguồn hiển thị “Chưa đủ dữ liệu”, mẫu số 0 hiển thị “—”.`,
+    footNote:(num)=>`Dữ liệu mô phỏng cho trình diễn · Tổng đài ${num} (14:00 GMT+7) · Mức thường = trung vị 4 kỳ hợp lệ cùng khung giờ · Thiếu nguồn: “Chưa đủ dữ liệu”, mẫu số 0: “—”.`,
     stages:['','Chờ tiếp nhận','Đang xử lý','Đã gọi thử OK','Theo dõi ×2','Đã đóng'],
     stepLbls:[[1,'Phát hiện'],[2,'Tiếp nhận'],[3,'Gọi thử'],[4,'Theo dõi'],[5,'Đóng']],
     voiceTag:'Sự cố thoại',
@@ -612,6 +617,11 @@ const T={
     close:'Close',
     branchCnt:(n)=>`${n} lines`,
     heroOk:'All hotline services operational',
+    heroStillBreached:'Incident closed but metric still breaching threshold',
+    heroStillBreachedSub:'This incident was marked resolved, but live metrics below have not yet recovered. Re-verify before closing shift.',
+    incNotFound:'Incident not found',
+    incNotFoundSub:(id)=>`Link “${id}” does not match any active incident for this hotline and scenario. No substitute incident is opened to avoid mis-triage.`,
+    backOverview:'Back to Overview',
     heroOkSub:(num,nm)=>`Hotline ${num} (${nm}) · Synced at 14:00:00 (GMT+7) · 4/4 data feeds healthy.`,
     heroOff:(n)=>`Operational (${n} lines on scheduled off-hours)`,
     heroOffSub:'Holiday schedule active on secondary lines · Alerting paused to prevent noise.',
@@ -636,7 +646,7 @@ const T={
     mAns:'Answer Rate (15m)',
     mOb:'Outbound Errors · Worst Trunk',
     mAg:'Ready · 5m Logout',
-    vsBase:(n)=>`vs baseline ${n}`,
+    vsBase:(n)=>`· Base ${n}`,
     callsWord:(a,b)=>`${a}/${b} calls`,
     smallSample:'Low volume',
     sessions10m:(nm,t,n)=>`${nm}: ${t}/${n} calls (10m)`,
@@ -652,7 +662,7 @@ const T={
     legErr:'Outbound tech errors',
     footShift:(c,r,o,f)=>`Shift 08:00–14:00 · Inbound: <b>${c}</b> (${r} answered) · Outbound: <b>${o}</b> (${f} tech errors)`,
     footReady:(v)=>`Agents Ready: <b>${v}</b>`,
-    footNote:(num)=>`Hotline ${num} (14:00 GMT+7) · Baseline computed from the median of 4 valid same-slot periods · Missing feeds show “Insufficient data”, zero denominator shows “—”.`,
+    footNote:(num)=>`Simulated demo data · Hotline ${num} (14:00 GMT+7) · Baseline = median of 4 valid same-slot periods · Missing feed: “Insufficient data”, zero denominator: “—”.`,
     stages:['','Triggered','Acknowledged','Test Call OK','Verifying ×2','Resolved'],
     stepLbls:[[1,'Detected'],[2,'Ack'],[3,'Test Call'],[4,'Verify'],[5,'Resolved']],
     voiceTag:'Voice Incident',
@@ -887,9 +897,10 @@ function alertsNow(){
   const t=L(), hl=curHl(), list=[];
   const push=(k,g,ln,inp,slug,title,layer,check,line=-1)=>{
     const [hit,why]=evalRule(k,inp); if(!hit) return;
-    const isData=k==='feed', stage=lifecycle.get(slug)||1;
+    const isData=k==='feed', sKey=`${st.hl}:${st.demo}:${slug}`, stage=lifecycle.get(sKey)||1;
     const scopeTxt=g<0?`${t.allEcom} (${hl.num})`:`${gName(hl.groups[g])} (${ln})`;
-    const deepLink=`https://cch-prototype.github.io/call-monitor/#incident/${slug}`;
+    const dKey=st.inc?st.demo:'normal';
+    const deepLink=`https://cch-prototype.github.io/call-monitor/#incident/${slug}?hl=${hl.num}&demo=${dKey}`;
     const c=t.chatLbl;
     const chat=`[${isData?c.warn:c.crit}]\n${c.scope}: ${scopeTxt}\n${c.sign}: ${title}\n${c.detail}: ${why}\n${c.layer}: ${layer}\n${c.status}: ${t.stages[stage]}\n${c.link}: ${deepLink}`;
     list.push({id:slug,k,g,h:ln,line,isData,stage,title:`${g<0?t.allEcom:gName(hl.groups[g])} · ${title}`,meta:why,layer,check,chat});
@@ -910,10 +921,10 @@ function alertsNow(){
   });
   const feeds=list.filter(x=>x.isData);
   if(feeds.length===rows.filter(r=>!r.off).length && feeds.length>0){
-    const c=t.chatLbl, slug='agent-feed-outage', stage=lifecycle.get(slug)||1;
+    const c=t.chatLbl, slug='agent-feed-outage', sKey=`${st.hl}:${st.demo}:${slug}`, stage=lifecycle.get(sKey)||1;
     const title=t.incText.fdT(st.demo==='stale');
     const shared={...feeds[0],g:-1,h:t.src4,id:slug,stage,title:`${t.allEcom} · ${title}`,
-      chat:`[${c.warn}]\n${c.scope}: ${t.allEcom} (${hl.num})\n${c.sign}: ${title}\n${c.detail}: ${feeds[0].meta}\n${c.layer}: ${t.layers.dataFeed}\n${c.status}: ${t.stages[stage]}\n${c.link}: https://cch-prototype.github.io/call-monitor/#incident/${slug}`};
+      chat:`[${c.warn}]\n${c.scope}: ${t.allEcom} (${hl.num})\n${c.sign}: ${title}\n${c.detail}: ${feeds[0].meta}\n${c.layer}: ${t.layers.dataFeed}\n${c.status}: ${t.stages[stage]}\n${c.link}: https://cch-prototype.github.io/call-monitor/#incident/${slug}?hl=${hl.num}&demo=${st.inc?st.demo:'normal'}`};
     return [...list.filter(x=>!x.isData),shared];
   }
   return list;
@@ -968,20 +979,22 @@ function render(){
   $('plotIn').setAttribute('aria-pressed',st.plot==='in');
   $('plotOut').setAttribute('aria-pressed',st.plot==='out');
   $('footNote').textContent=t.footNote(hl.num);
+  $('liveTag').innerHTML=`<i class="ldot"></i>14:00 GMT+7 · ${st.lang==='vi'?'Dữ liệu mẫu':'Sample data'}`;
   renderDemoMenu();
 
   rows=buildRows();
   const al=alertsNow(), open=al.filter(a=>a.stage<5), voiceOpen=open.filter(a=>!a.isData), offCount=rows.filter(r=>r.off).length;
 
   // BLOCK 1: HERO
-  const heroCls=voiceOpen.length?'bad':st.lost?'miss':'ok';
+  const stillBreached=al.length>0 && open.length===0;
+  const heroCls=voiceOpen.length?'bad':(st.lost||stillBreached)?'miss':'ok';
   const heroIcon=voiceOpen.length
     ?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4m0 4h.01"/></svg>'
-    :st.lost
+    :(st.lost||stillBreached)
     ?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>'
     :'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>';
-  const heroTitle=voiceOpen.length&&st.lost?t.heroBoth(voiceOpen.length):voiceOpen.length?t.heroBad(voiceOpen.length):st.lost?t.heroLost:offCount?t.heroOff(offCount):t.heroOk;
-  const heroSub=voiceOpen.length&&st.lost?t.heroBothSub:voiceOpen.length?t.heroBadSub:st.lost?t.heroLostSub:offCount?t.heroOffSub:t.heroOkSub(hl.num,hlName(hl));
+  const heroTitle=voiceOpen.length&&st.lost?t.heroBoth(voiceOpen.length):voiceOpen.length?t.heroBad(voiceOpen.length):st.lost?t.heroLost:stillBreached?t.heroStillBreached:offCount?t.heroOff(offCount):t.heroOk;
+  const heroSub=voiceOpen.length&&st.lost?t.heroBothSub:voiceOpen.length?t.heroBadSub:st.lost?t.heroLostSub:stillBreached?t.heroStillBreachedSub:offCount?t.heroOffSub:t.heroOkSub(hl.num,hlName(hl));
 
   $('hero').className='hero '+heroCls;
   $('demoFab').className='demo-fab'+(heroCls==='bad'?' hot':heroCls==='miss'?' warn':'');
@@ -1084,8 +1097,8 @@ function openDrawer(type,arg=null,skipHash=false){
   st.drawer=type; st.drawerArg=arg;
   $('backdrop').classList.add('open'); $('drawer').classList.add('open');
   if(!skipHash){
-    if(type==='inc'&&arg) setHash('incident/'+arg);
-    else if(type==='group') setHash('line-'+(+arg+1));
+    if(type==='inc'&&arg) setHash(`incident/${arg}?hl=${st.hl}&demo=${st.inc?st.demo:'normal'}`);
+    else if(type==='group') setHash(`line-${+arg+1}?hl=${st.hl}`);
     else if(type==='health') setHash('health');
     else if(type==='rules') setHash('rules');
   }
@@ -1114,7 +1127,7 @@ function renderDrawer(){
         <div class="chain">
           <div class="st-row ${trunkBad?'bad':''}"><div><b>${t.c1}</b><small>${trunkBad?t.c1Bad:t.c1Ok}</small></div>${trunkBad?tag(t.tagBad,'bad'):tag(t.tagOk)}</div>
           <div class="st-row ${ivrBad?'bad':''}"><div><b>${t.c2(ln)}</b><small>${ivrBad?t.c2Bad:t.c2Ok}</small></div>${ivrBad?tag(t.tagBad,'bad'):tag(t.tagOk)}</div>
-          <div class="st-row ${agBad?'miss':''}"><div><b>${t.c3}</b><small>${agBad?t.c3Warn:t.c3Ok}</small></div>${agBad?tag(t.tagCheck,'miss'):tag(t.tagOk)}</div>
+          <div class="st-row ${agBad||st.lost?'miss':''}"><div><b>${t.c3}</b><small>${st.lost?t.c4Lost:agBad?t.c3Warn:t.c3Ok}</small></div>${st.lost?tag(t.tagNoSrc,'miss'):agBad?tag(t.tagCheck,'miss'):tag(t.tagOk)}</div>
           <div class="st-row ${agBad?'bad':st.lost?'miss':''}"><div><b>${t.c4}</b><small>${st.lost?t.c4Lost:agBad?t.c4Bad(x.a[0]):t.c4Ok(x.a[0],sum(x.a))}</small></div>${agBad?tag(t.tagBad,'bad'):st.lost?tag(t.tagNoSrc,'miss'):tag(t.tagOk)}</div>
           <div class="st-row ${st.lost?'miss':''}"><div><b>${t.c5}</b><small>${st.lost?t.c5Lost:t.c5Ok}</small></div>${st.lost?tag(t.tagSrc(false),'miss'):tag(t.tagSrc(true))}</div>
         </div>
@@ -1135,10 +1148,15 @@ function renderDrawer(){
       </div>`;
   }
   else if(st.drawer==='inc'){
-    const a=al.find(z=>z.id===st.drawerArg)||al[0];
-    if(!a){closeDrawer();return}
+    const a=al.find(z=>z.id===st.drawerArg);
+    if(!a){
+      $('drEyebrow').textContent='#'+st.drawerArg;
+      $('drTitle').textContent=t.incNotFound;
+      $('drBody').innerHTML=`<div class="dr-sec"><p style="font-size:14px;color:var(--ink-2);margin-bottom:14px">${t.incNotFoundSub(st.drawerArg)}</p><button class="primary" data-act="closeDrawer">${t.backOverview}</button></div>`;
+      return;
+    }
     const s=a.stage;
-    const extra=incLogs.get(a.id)||[];
+    const sKey=`${st.hl}:${st.demo}:${a.id}`, extra=incLogs.get(sKey)||[];
     const logs=[['14:00:00',`${t.logAuto}: ${a.meta}`],['14:00:04',t.logSent],...extra.map(stepId=>t.logSteps[stepId])];
     const nextStage=s<5?s+1:2;
     const switcher=al.length>1?`<div class="inc-switcher">${al.map(z=>{
@@ -1231,7 +1249,7 @@ const act={
     st.hl=num;
     $('hlMenu').classList.remove('open');
     $('hlBtn').setAttribute('aria-expanded','false');
-    lifecycle.clear();incLogs.clear();closeDrawer();render();
+    closeDrawer();render();
   },
   lang(v){st.lang=v;localStorage.setItem('cch_lang',v);render()},
   toggleTheme(){st.theme=st.theme==='dark'?'light':'dark';localStorage.setItem('cch_theme',st.theme);render()},
@@ -1248,10 +1266,11 @@ const act={
   toggleFeed(){st.lost=!st.lost;if(!st.lost&&['feed','stale'].includes(st.demo)){st.inc=false;st.demo='base'}render()},
   ruleTab(k){st.ruleKind=k;renderDrawer()},
   step(id,n){
-    lifecycle.set(id,+n);
-    const list=incLogs.get(id)||[];
+    const sKey=`${st.hl}:${st.demo}:${id}`;
+    lifecycle.set(sKey,+n);
+    const list=incLogs.get(sKey)||[];
     if(!list.includes(+n)) list.push(+n);
-    incLogs.set(id,list); render();
+    incLogs.set(sKey,list); render();
   }
 };
 
@@ -1265,17 +1284,29 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(st.drawer)closeD
 addEventListener('resize',drawChart);
 
 function applyHash(){
-  const h=(location.hash||'').replace(/^#/,'');
-  if(!h||h==='overview') return;
+  const raw=(location.hash||'').replace(/^#/,'');
+  if(!raw||raw==='overview') return;
+  if(raw==='overview-incident'){
+    st.inc=true;st.demo='base';st.lost=false;closeDrawer(true);render();return;
+  }
+  const [h,qs]=raw.split('?');
+  const qp=new URLSearchParams(qs||'');
+  const qHl=qp.get('hl'), qDemo=qp.get('demo');
+  if(qHl && HOTLINES[qHl]) st.hl=qHl;
+  if(qDemo){
+    if(qDemo==='normal'){st.inc=false;st.demo='base';st.lost=false;}
+    else{st.inc=true;st.demo=qDemo;st.lost=['feed','stale','both'].includes(qDemo);}
+  }
   if(h.startsWith('incident/')){
     const id=h.slice(9);
-    if(!st.inc){st.inc=true;st.demo='base';render();}
+    render();
     openDrawer('inc',id,true);
   }else if(h.startsWith('line-')){
     const idx=Math.max(0,(+h.slice(5)||1)-1);
+    render();
     openDrawer('group',idx,true);
-  }else if(h==='health'){openDrawer('health',null,true)}
-  else if(h==='rules'){openDrawer('rules',null,true)}
+  }else if(h==='health'){render();openDrawer('health',null,true)}
+  else if(h==='rules'){render();openDrawer('rules',null,true)}
 }
 addEventListener('hashchange',applyHash);
 render();
