@@ -46,6 +46,11 @@ button:hover{background:var(--soft);border-color:var(--muted);color:var(--ink)}
 
 /* ===== PRODUCTION HEADER ===== */
 header{background:var(--hdr-bg);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.doc-btn{display:inline-flex;align-items:center;font-weight:550;color:var(--ink-2);background:var(--surface);border:1px solid var(--line-2);border-radius:9px;min-height:34px;text-decoration:none;white-space:nowrap;transition:all .14s ease}
+.doc-btn:hover{background:var(--soft);border-color:var(--muted);color:var(--ink)}
+.doc-btn,#rulesBtn{font-size:12.5px;padding:5px 8px}
+header .hdr-actions{gap:5px}
+header .live-tag,header .dh-btn{padding-left:8px;padding-right:8px}
 header .wrap{min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0}
 .brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;letter-spacing:-.02em}
 .mark{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg)}
@@ -271,6 +276,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:4px 0 28px}
     <div class="hdr-actions">
       <span class="live-tag" id="liveTag"><i class="ldot"></i>14:00 GMT+7 · Mẫu</span>
       <button class="dh-btn" id="dhBtn" data-act="drawer:health"></button>
+      <a class="doc-btn" id="docBtn" href="call-center-monitoring.html"></a>
       <button id="rulesBtn" data-act="drawer:rules"></button>
       <div class="seg" role="group" aria-label="Language">
         <button id="langVi" data-act="lang:vi">VI</button>
@@ -413,6 +419,7 @@ const T={
   vi:{
     title:'CCH Call Monitor · Trạng thái tổng đài',
     dhBtn:(ok)=>ok?'Nguồn dữ liệu 4/4':'Nguồn dữ liệu 3/4',
+    docBtn:'Tài liệu',
     rulesBtn:'Cấu hình cảnh báo',
     themeTip:'Đổi giao diện Sáng / Tối',
     close:'Đóng',
@@ -612,6 +619,7 @@ const T={
   en:{
     title:'CCH Call Monitor · Live Contact Center Status',
     dhBtn:(ok)=>ok?'Data Health 4/4':'Data Health 3/4',
+    docBtn:'Document',
     rulesBtn:'Alert Rules',
     themeTip:'Switch Light / Dark theme',
     close:'Close',
@@ -968,6 +976,7 @@ function render(){
   $('langEn').setAttribute('aria-pressed',st.lang==='en');
   $('dhBtn').className='dh-btn'+(st.lost?' off':'');
   $('dhBtn').innerHTML=`<span class="pulse"></span>${t.dhBtn(!st.lost)}`;
+  $('docBtn').textContent=t.docBtn;
   $('rulesBtn').textContent=t.rulesBtn;
   $('closeDrBtn').setAttribute('aria-label',t.close);
   $('svcHead').textContent=t.svcHead(hl.num,hlName(hl));
