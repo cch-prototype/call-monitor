@@ -1,0 +1,340 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Call Center Monitoring | Call Center Hub</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#172b4d;font:16px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}main{max-width:1100px;margin:auto;padding:42px 5% 60px}header{border-top:4px solid #0c66e4;padding-top:20px}h1,h2,h3{line-height:1.24;letter-spacing:-.025em}h1{font-size:clamp(29px,4vw,41px);margin:14px 0}h2{font-size:25px;border-top:1px solid #dce1e8;padding-top:24px;margin:36px 0 16px}h3{font-size:19px;margin:26px 0 10px}small,footer{color:#42526e;font-size:14px}a{color:#0059be;text-underline-offset:3px}nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin:22px 0;font-size:15px}p{margin:12px 0}strong,b{font-weight:650}.flag{font-size:13px;font-weight:650;display:inline-block;border-radius:4px;padding:2px 7px;background:#e9f2ff;color:#0747a6}.ok{background:#dcfff1;color:#126145}.wait{color:#804600;background:#fff1c9}aside{background:#eef5ff;border-left:4px solid #357de0;padding:14px 18px;margin:16px 0}aside.warn{background:#fff8e6;border-color:#e5a000}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.46;margin:12px 0 16px}td,th{border:1px solid #d9dee6;padding:10px 12px;text-align:left;vertical-align:top}th{background:#f1f4f8}td:first-child{font-weight:600}td{overflow-wrap:anywhere}table.rule td:first-child{width:19%}.rule td:nth-child(2){width:30%}.rule td:nth-child(3){width:22%}.code td:nth-child(2){width:24%}.code td:nth-child(3){width:36%}summary{cursor:pointer;color:#0754ad;font-weight:600;padding:12px 0}details{border-top:1px solid #dce1e8}ol,ul{padding-left:22px}li{margin:7px 0}.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:15px 0;color:#175bad;font-size:15px}.flow b{background:#edf4ff;padding:6px 10px;border-radius:4px}footer{margin-top:30px;border-top:1px solid #dce1e8;padding-top:16px}
+@media(max-width:700px){main{padding:20px 16px}thead{display:none}table,tbody,tr,td{display:block}tr{margin-bottom:12px;border:1px solid #d9dee6}td{border:0;width:100%!important;padding:6px 10px}td:first-child{background:#f1f4f8}td:not(:first-child):before{content:attr(data-label);display:block;color:#52647c;font-size:12px;font-weight:bold}}
+@media print{main{padding:0;max-width:none}body,table,small,footer{font-size:10pt}td,th{padding:5pt}tr,aside{break-inside:avoid}nav{display:none}h2,h3,summary{break-after:avoid}details::details-content{display:block;content-visibility:visible}*{print-color-adjust:exact}}
+main{max-width:1170px}h1{margin-bottom:6px}.subtitle{color:#415774;font-size:20px;font-weight:600}nav{margin:20px 0 0}h3{color:#153864}section{scroll-margin-top:18px}code{font-size:.9em;background:#f1f4f8;padding:1px 3px;overflow-wrap:anywhere}td:first-child{width:19%}.mapping td:first-child{width:16%}.mapping td:nth-child(2),.mapping td:nth-child(3){width:27%}.mapping td:first-child b{display:block;color:#0059be;font-size:18px}.mapping td:first-child{font-weight:500}.msg{border:1px solid #c8d7ea;border-left:4px solid #bc4323;border-radius:5px;max-width:710px;padding:16px 20px;margin:15px 0}.msg p{margin:5px 0}.msg small{display:block;margin-bottom:7px}summary:focus-visible,a:focus-visible{outline:2px solid #0754ad}@media print{.msg{break-inside:avoid}}
+
+td:first-child{width:14%;color:#0754ad}td:last-child{width:32%}td{padding:8px 12px}
+ .codes td:first-child{width:22%;color:#172b4d;font-weight:500}.codes b{color:#0754ad;display:block;font-size:17px}.codes td:last-child{width:39%}.codes td div{margin-top:6px}.codes td a{font-size:13px;white-space:nowrap}.codes td:nth-child(2),.codes td:nth-child(3){width:22%}.group th{color:#0747a6;background:#eaf2ff}.group span{display:block;font-size:14px;color:#42526e;font-weight:400;margin-top:2px}.group{break-after:avoid}
+@media(max-width:700px){.group th{display:block}.codes b{display:inline;margin-right:5px}}
+details{margin-top:30px}summary{font-size:18px}nav a{font-weight:550}pre{background:#f6f8fa;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;border:1px solid #dfe5ec;border-radius:6px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}.pair h3{margin-top:10px}.msg{border-left-color:#7044be;margin:0;overflow-wrap:anywhere}.msg small{color:#6134a0;font-weight:600}.threshold td:first-child{width:21%}.threshold td:last-child{width:37%} @media(max-width:760px){.pair{grid-template-columns:1fr}}@media print{.pair{display:block}.msg{margin:8px 0}pre{break-inside:avoid}}
+.spec td:first-child{width:19%}.spec td:last-child{width:34%}.spec td{padding:11px 12px}.spec a{font-weight:600}section{scroll-margin-top:16px}h3{line-height:1.35}
+section{line-height:1.6}section h3{margin:32px 0 14px}section ul,section ol{margin:10px 0 18px}
+section li{margin:8px 0;padding-left:3px}section li::marker{color:#2665ab}
+section .lead{margin:20px 0 4px;color:#153864}
+section .lead+.points,section li>.points{margin:5px 0 14px}
+section li>.points li{margin:4px 0}
+section td .points{margin:0;padding-left:17px;line-height:1.5}
+section td .points li{margin:0 0 7px;padding:0}
+section td .points li:last-child{margin-bottom:0}
+section .notes{font-size:14px;color:#42526e}
+section table{margin:18px 0 22px}
+#monitor h3{border-top:1px solid #dfe5ec;padding-top:20px}
+#monitor .lead+.points{margin-bottom:20px}
+section ul.calc{background:#f3f7fc;border-left:3px solid #357de0;padding:6px 14px 6px 32px;margin:16px 0}section ul.calc li{margin:5px 0}.msg p{margin:7px 0}.msg p:last-child{margin-bottom:0}summary{color:#0754ad}details{margin-bottom:20px}
+#alerts h3{padding:12px 16px;background:#eaf2ff;color:#0747a6;border-radius:5px;scroll-margin-top:16px}
+#alerts h4{margin:18px 0 7px;font-size:16px;break-after:avoid}
+#alerts .msg{margin:0;max-width:none;padding:15px 18px}
+#frames .msg{border-color:#cbd9ea;border-left-color:#2665ab;background:#f8fbff}
+#frames small{color:#42526e;font-weight:600}
+#frames hr{border:0;border-top:1px solid #dce4ee;margin:12px 0}
+#alerts #examples{background:#f2ecfb;color:#58348d;margin-top:36px}
+#samples .msg{border-left-color:#7044be;background:#fcfaff}
+#samples{gap:16px}
+#alerts nav{margin:0 0 16px}
+#alerts p small{overflow-wrap:anywhere}
+@media print{#alerts nav{display:none}#samples .msg{margin-bottom:12px}}
+
+#overall{--ink:#0754ad;--wash:#edf5ff}
+#overall figure{margin:18px 0 24px;break-inside:avoid}
+#overall figcaption{font-weight:650;color:var(--ink);margin-bottom:9px}
+#overall .out{--ink:#00695c;--wash:#e7f7f3}
+#overall .data{--ink:#5b3998;--wash:#f2edfc;border-top:1px solid #dce1e8;padding-top:18px}
+#overall ol{display:flex;gap:26px;margin:0;padding:0;list-style:none}
+#overall li{position:relative;flex:1;display:grid;align-content:center;text-align:center;background:var(--wash);border-radius:7px;padding:12px 4px;margin:0;font-size:15px;line-height:1.35}
+#overall li strong{color:var(--ink)}
+#overall li span{font-size:13px;margin-top:4px;color:#42526e}
+#overall li+li:before{content:"→";position:absolute;right:100%;width:26px;top:50%;transform:translateY(-50%);font-size:19px;color:var(--ink)}
+#overall .data li:nth-last-child(-n+2){border:1px dashed var(--ink)}
+#overall .data p{font-size:14px;color:#42526e}
+@media screen{
+#overall ol{flex-flow:row nowrap;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;scrollbar-width:thin}
+#overall li{min-width:112px;scroll-snap-align:start}
+}
+@media screen and (max-width:900px){
+#overall ol{gap:20px}
+#overall li{min-width:102px;font-size:14px}
+#overall li+li:before{width:20px}
+}
+
+#thresholds h2 small{background:#e9f2ff;color:#0754ad;padding:4px 10px;border-radius:5px;font-size:14px}
+.sim{border:1px solid #ced9e9;border-radius:12px;overflow:hidden}
+.sim button,.sim input,.sim select{font:inherit;color:inherit}
+.sim button{background:white;border:1px solid #cbd6e7;border-radius:6px;cursor:pointer;padding:7px 11px;font-size:14px;font-weight:600}
+.sim button:hover{border-color:#0052cc}
+#choices{display:flex;gap:7px;flex-wrap:wrap;background:#f4f7fc;padding:14px}
+#choices button[aria-pressed=true]{background:#0754ad;color:white;border-color:#0754ad}
+.work{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;padding:20px}
+.work>*{min-width:0}
+.simhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.simhead h3,.result h3{margin:4px 0}
+#context:not(:empty){display:grid;grid-template-columns:1fr 2fr;gap:12px;margin-bottom:18px}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sim label{font-size:14px;display:flex;flex-direction:column;justify-content:end;font-weight:550;min-width:0}
+.sim input[type=number],.sim select{width:100%;padding:9px;margin-top:4px;border-radius:5px;border:1px solid #bdcbde;background:white;font-size:16px}
+.sim .tick{grid-column:1/-1;flex-direction:row;justify-content:start;gap:8px;align-items:center}
+.tick input{width:17px;height:17px;accent-color:#0754ad}
+#hint{font-size:14px;color:#526681}
+.result{background:#f6f8fb;border-radius:8px;padding:18px;align-self:start}
+#why{font-size:14px;line-height:1.9;margin-top:12px}
+#preview{background:white;border:1px solid #ded4f5;border-left:4px solid #7044be;border-radius:6px;padding:15px;font-size:15px;white-space:pre-line;margin-top:20px;overflow-wrap:anywhere}
+#preview:first-line{font-size:12px;color:#7044be;font-weight:700}
+@media(max-width:810px){.work{grid-template-columns:1fr;padding:12px;gap:6px}.sim h3{margin-top:14px}#choices{padding:8px}.sim button{padding:6px 8px}}
+</style></head><body><main>
+<header><h1>Call Center Monitoring</h1>
+<nav><a href="#background">Business Goal</a><a href="#scope">Requirements &amp; Scope</a><a href="#overall">Overall Flow</a><a href="#codes">Mã lỗi MPT</a><a href="#thresholds">Demo ngưỡng</a><a href="#alerts">Mẫu tin Tím</a></nav></header>
+<section id="background"><h2>01　Business Goal</h2>
+<p>Mục tiêu của dự án là phát hiện sớm các dấu hiệu gián đoạn để duy trì khả năng tiếp nhận cuộc gọi và liên hệ lại với khách hàng đúng hẹn. Để đạt mục tiêu này, team CP tập trung giám sát ba nhóm sau.</p>
+<ul class="points">
+<li><b>Inbound:</b> Phát hiện lưu lượng cuộc gọi đến giảm bất thường so với cùng kỳ.</li>
+<li><b>Outbound:</b> Phát hiện lỗi dịch vụ ảnh hưởng đến khả năng gọi ra theo từng đầu số.</li>
+<li><b>Agent:</b> Phát hiện đăng xuất đồng loạt ngoài kế hoạch và xác định phạm vi ảnh hưởng.</li>
+</ul>
+</section>
+<section id="scope"><h2>02　Business Requirements &amp; Scope</h2>
+<p>Để xác định thời điểm và phạm vi ảnh hưởng của từng dấu hiệu gián đoạn, team CP đề xuất theo dõi các chỉ số sau.</p>
+<ul class="points">
+<li><b>Inbound:</b> Theo dõi số cuộc gọi đến từng hotline, mức giảm so với cùng kỳ và thời gian kéo dài. Ghi nhận riêng trường hợp không có cuộc gọi đến.</li>
+<li><b>Outbound:</b> Thống kê số cuộc gọi ra gặp lỗi dịch vụ theo từng đầu số và mã lỗi MPT. Tách riêng các trường hợp khách hàng bận hoặc không nghe máy.</li>
+<li><b>Agent:</b> Theo dõi số lượng và tỷ lệ agent đăng xuất ngoài kế hoạch, số người đã đăng nhập lại và nhóm không còn agent đăng nhập trong giờ trực.</li>
+</ul>
+<p><b>Push notification qua Tím</b> là cơ chế cảnh báo chung cho cả ba nhóm. Khi đủ điều kiện cảnh báo, hệ thống gửi thông báo đến nhóm phụ trách, kèm thời điểm, phạm vi ảnh hưởng và số liệu ghi nhận.</p>
+<ul class="points">
+<li>Cập nhật khi tình trạng thay đổi và không gửi lặp nếu tình trạng vẫn giữ nguyên.</li>
+<li>Thông báo khi đã xác nhận phục hồi.</li>
+</ul>
+</section>
+<section id="overall"><h2>03　Overall Flow</h2>
+<figure class="in"><figcaption>Inbound · Cuộc gọi đến</figcaption>
+<ol>
+<li><strong>Khách hàng</strong><span>Gọi 1800 6928</span></li>
+<li><strong>Nhà mạng</strong><span>Chuyển cuộc gọi</span></li>
+<li><strong>MPT</strong><span>Nhận cuộc gọi</span></li>
+<li><strong>IVR</strong><span>Khách chọn nhánh</span></li>
+<li><strong>Hàng chờ</strong><span>Phân phối cuộc gọi</span></li>
+<li><strong>Agent</strong><span>Tiếp nhận</span></li>
+</ol></figure>
+<figure class="out"><figcaption>Outbound · Cuộc gọi đi</figcaption>
+<ol>
+<li><strong>Agent</strong><span>Thực hiện cuộc gọi</span></li>
+<li><strong>RSA</strong><span>Khởi tạo phiên gọi</span></li>
+<li><strong>MPT</strong><span>Định tuyến gọi ra</span></li>
+<li><strong>Nhà mạng</strong><span>Kết nối thuê bao</span></li>
+<li><strong>Khách hàng</strong><span>Nhận cuộc gọi</span></li>
+</ol></figure>
+<figure class="data"><figcaption>Dữ liệu từ MPT và luồng cảnh báo đề xuất</figcaption>
+<ol>
+<li><strong>MPT</strong><span>CDR khi kết thúc cuộc gọi</span></li>
+<li><strong>FRT Telco Webhook</strong><span>Tiếp nhận sự kiện</span></li>
+<li><strong>Kafka</strong><span>Chuyển bản tin</span></li>
+<li><strong>Telco CDRs</strong><span>Lưu vào PostgreSQL</span></li>
+<li><strong>Monitoring</strong><span>Kiểm tra ngưỡng</span></li>
+<li><strong>Tím</strong><span>Gửi tin khi đủ điều kiện</span></li>
+</ol><p>Nét đứt thể hiện phần team CP đề xuất. Cảnh báo agent logout sử dụng sự kiện thay đổi trạng thái agent và lịch trực, độc lập với CDR.</p></figure>
+<aside><b>Giới hạn phát hiện:</b> Nếu cuộc gọi dừng ở nhà mạng trước khi đến MPT, FRT có thể không nhận được CDR. Chỉ dựa vào số CDR giảm thì chưa xác định được lỗi nằm ở nhà mạng hay MPT.</aside>
+</section>
+<section id="codes"><h2>04　MPT Error Codes</h2>
+<p><small>Team CP đề xuất phân nhóm như sau. Ngưỡng gửi Tím chưa chốt. Chưa xác minh đầy đủ từng mã ở cả hai chiều trên Production.</small></p>
+<table class="codes"><thead><tr><th>Mã MPT</th><th>Inbound · Cuộc gọi đến</th><th>Outbound · Cuộc gọi đi</th></tr></thead>
+<tbody><tr class="group"><th colspan="3" scope="rowgroup">Nhóm 1 · Cảnh báo lỗi dịch vụ<span>Xét riêng từng mã theo hotline hoặc đầu số và chiều gọi.</span></th></tr>
+<tr><td data-label="Mã MPT"><b>500</b> Nhà mạng hoặc dịch vụ cước gặp lỗi</td><td data-label="Inbound · Cuộc gọi đến">Khách hàng có thể không kết nối được với hotline do lỗi từ nhà mạng hoặc dịch vụ cước.</td><td data-label="Outbound · Cuộc gọi đi">Tổng đài có thể không gọi được từ đầu số đang sử dụng đến khách hàng do lỗi từ nhà mạng hoặc dịch vụ cước.</td></tr>
+<tr><td data-label="Mã MPT"><b>503</b> Lỗi dịch vụ</td><td data-label="Inbound · Cuộc gọi đến">Khách hàng có thể không kết nối được với hotline hoặc cuộc gọi bị gián đoạn khi chuyển đến agent.</td><td data-label="Outbound · Cuộc gọi đi">Tổng đài có thể không thiết lập được cuộc gọi từ đầu số đang sử dụng đến khách hàng.</td></tr>
+</tbody>
+<tbody><tr class="group"><th colspan="3" scope="rowgroup">Nhóm 2 · Cảnh báo khi đạt ngưỡng bất thường<span>Gửi Tím khi số cuộc phát sinh cùng mã đạt ngưỡng của mã đó trên cùng hotline hoặc đầu số và chiều gọi.</span></th></tr>
+<tr><td data-label="Mã MPT"><b>400</b> Yêu cầu bị lỗi</td><td data-label="Inbound · Cuộc gọi đến">Tổng đài hoặc nhà mạng không chấp nhận yêu cầu thiết lập hoặc chuyển cuộc gọi đến.</td><td data-label="Outbound · Cuộc gọi đi"><ul class="points">
+<li>Yêu cầu khởi tạo cuộc gọi ra bị từ chối.</li>
+<li>Cần kiểm tra thông tin gửi khi gọi.</li>
+</ul>
+</td></tr>
+<tr><td data-label="Mã MPT"><b>403</b> Chặn kết nối</td><td data-label="Inbound · Cuộc gọi đến">Cuộc gọi đến hoặc yêu cầu chuyển tiếp có thể bị chặn theo quy định của tổng đài.</td><td data-label="Outbound · Cuộc gọi đi">Đầu số có thể chưa được cấp quyền gọi ra hoặc bị chặn khi gọi đến một số đích.</td></tr>
+<tr><td data-label="Mã MPT"><b>404</b> Sai số gọi ra</td><td data-label="Inbound · Cuộc gọi đến"><ul class="points">
+<li>MPT chưa có diễn giải riêng cho Inbound.</li>
+<li>Nếu cuộc gọi có chuyển tiếp, cần kiểm tra số nhận chuyển tiếp.</li>
+</ul>
+</td><td data-label="Outbound · Cuộc gọi đi">Số điện thoại cần gọi có thể sai định dạng hoặc không tồn tại.</td></tr>
+<tr><td data-label="Mã MPT"><b>408</b> Không liên lạc được</td><td data-label="Inbound · Cuộc gọi đến">Máy agent hoặc số nhận chuyển tiếp có thể không phản hồi trong thời gian chờ.</td><td data-label="Outbound · Cuộc gọi đi"><ul class="points">
+<li>Yêu cầu kết nối hết thời gian chờ.</li>
+<li>Chưa rõ cuộc gọi đã đổ chuông tới khách hàng hay chưa.</li>
+</ul>
+</td></tr>
+<tr><td data-label="Mã MPT"><b>480</b> Hiện không thể nhận cuộc gọi</td><td data-label="Inbound · Cuộc gọi đến">Máy agent có thể tạm thời không nhận được cuộc gọi.</td><td data-label="Outbound · Cuộc gọi đi">Thuê bao khách hàng có thể tạm thời không nhận được cuộc gọi.</td></tr>
+</tbody>
+<tbody><tr class="group"><th colspan="3" scope="rowgroup">Nhóm 3 · Theo dõi tỷ lệ bất thường<span>Theo dõi tỷ lệ cuộc gọi theo từng mã. Không gửi Tím cho từng cuộc gọi riêng lẻ.</span></th></tr>
+<tr><td data-label="Mã MPT"><b>486</b> Bận</td><td data-label="Inbound · Cuộc gọi đến">Máy agent có thể đang bận hoặc agent từ chối cuộc gọi.</td><td data-label="Outbound · Cuộc gọi đi">Thuê bao có thể đang bận, khách hàng từ chối cuộc gọi hoặc nhà mạng trả tín hiệu bận.</td></tr>
+<tr><td data-label="Mã MPT"><b>487</b> Không nhấc máy</td><td data-label="Inbound · Cuộc gọi đến">Khách hàng có thể chủ động ngắt trong lúc chờ agent hoặc đã hết thời gian chờ.</td><td data-label="Outbound · Cuộc gọi đi">Agent có thể dừng gọi trước khi khách hàng trả lời hoặc thời gian đổ chuông đã hết.</td></tr>
+<tr><td data-label="Mã MPT"><b>603</b> Thuê bao</td><td data-label="Inbound · Cuộc gọi đến"><ul class="points">
+<li>Cuộc gọi có thể bị từ chối ngay khi thiết lập kết nối.</li>
+<li>Chưa xác định được bên từ chối.</li>
+</ul>
+</td><td data-label="Outbound · Cuộc gọi đi">Cuộc gọi có thể bị từ chối ngay do trạng thái thuê bao hoặc chính sách chặn.</td></tr>
+</tbody>
+</table></section>
+<section id="thresholds">
+<h2>05　Alert Thresholds <small>Demo</small></h2>
+<p>Chọn tình huống, chỉnh ngưỡng và nhập số liệu để xem kết quả. Thay đổi chỉ áp dụng trong tab này đến khi tải lại trang. Không gửi tin thật.</p>
+<div class="sim">
+<div id="choices"></div>
+<div class="work">
+<div>
+<div id="context"></div>
+<div class="simhead"><h3>Ngưỡng cảnh báo</h3><button type="button" id="resetRule">Đặt lại</button></div>
+<div class="inputs" id="limits"></div>
+<h3>Số liệu chạy thử</h3>
+<div class="inputs" id="facts"></div>
+<p id="hint"></p>
+</div>
+<div class="result" aria-live="polite">
+<small id="scopeLine"></small>
+<h3 id="decision"></h3>
+<div id="why"></div>
+<div id="preview"></div>
+</div>
+</div>
+</div>
+</section>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const cases=['Inbound giảm','Không có cuộc vào','Lỗi cuộc gọi','Logout đồng loạt','Không còn agent'];
+const codes=[...document.querySelectorAll('.codes td:first-child b')].map(b=>[b.textContent,b.parentElement.textContent.slice(b.textContent.length).trim().split(' (')[0]]);
+const states=new Map();
+let mode=0,dir='Inbound',code='503',name='',ratio=false;
+const key=()=>mode===2?dir+code:String(mode);
+const fmt=x=>x.toLocaleString('vi-VN',{maximumFractionDigits:2});
+function select(id,label,list,val){
+ return '<label>'+label+'<select id="'+id+'">'+list.map(([k,v])=>'<option value="'+k+'" '+(k===val?'selected':'')+'>'+v+'</option>').join('')+'</select></label>';
+}
+function draw(){
+ $('choices').innerHTML=cases.map((x,i)=>'<button type="button" data-mode="'+i+'" aria-pressed="'+(i===mode)+'">'+x+'</button>').join('');
+ $('context').innerHTML=mode===2?select('direction','Chiều gọi',['Inbound','Outbound'].map(x=>[x,x]),dir)+select('errorCode','Mã MPT',codes.map(([k,v])=>[k,k+' · '+v]),code):'';
+ ratio=mode===2&&['486','487','603'].includes(code);
+ name=mode>=3?'Nhóm tư vấn Thuốc':mode===2&&dir==='Outbound'?'028 8885 6571':'1800 6928';
+ const w=['w','Khung giờ (phút)',15],base=['b','Cùng kỳ tối thiểu (cuộc)',34],pct=['p','Mức giảm tối thiểu (%)',30],hold=['h','Duy trì tối thiểu (phút)',5];
+ const fields=[
+ [[w,base,pct,['d','Số cuộc hụt tối thiểu',10],hold],[['y','Cùng kỳ (cuộc)',100],['x','Thực tế (cuộc)',30],['t','Đã duy trì (phút)',5]]],
+ [[['w','Khung giờ (phút)',5],['b','Cùng kỳ tối thiểu (cuộc)',10]],[['y','Cùng kỳ (cuộc)',10],['x','Thực tế (cuộc)',0]]],
+ [[['w','Khung giờ (phút)',['500','503'].includes(code)?10:''],ratio?['p','Tỷ lệ tối thiểu (%)','']:['d','Số cuộc lỗi tối thiểu','']],[['x','Số cuộc có mã '+code,12],...(ratio?[['y','Tổng số cuộc',100]]:[])]],
+ [[['w','Khung giờ (phút)',5],['d','Số agent tối thiểu',5],['p','Tỷ lệ tối thiểu (%)',20]],[['y','Agent trực đầu kỳ',25],['x','Agent logout ngoài lịch',5]]],
+ [[['w','Thời gian liên tục (phút)',2]],[['x','Agent đang đăng nhập',0],['t','Đã duy trì (phút)',2]]]
+ ][mode];
+ if(!states.has(key()))states.set(key(),{enabled:true,ready:true});
+ const state=states.get(key());
+ function inputs(items,minimum){
+ return items.map(([k,label,v])=>{
+ state[k]??=v;
+ return '<label>'+label+'<input type="number" id="sim-'+k+'" data-field="'+k+'" min="'+(k==='p'?0:minimum)+'" '+(k==='p'?'max="100" step="any"':'step="1"')+' value="'+state[k]+'" placeholder="Chưa đặt"></label>';
+ }).join('');
+ }
+ function check(k,label){return '<label class="tick"><input type="checkbox" data-field="'+k+'" '+(state[k]?'checked':'')+'>'+label+'</label>'}
+ $('limits').innerHTML=inputs(fields[0],1)+check('enabled',ratio?'Bật theo dõi tỷ lệ':'Bật cảnh báo thử');
+ $('facts').innerHTML=inputs(fields[1],0)+check('ready',['Nguồn trực tiếp đủ dữ liệu và có 4 kỳ tương đương','Nguồn trực tiếp hoạt động và đủ 4 kỳ','Đã loại trùng, cùng đầu số và chiều gọi','Đã xác minh phiên và lịch trực','Có lịch trực và nguồn trạng thái hợp lệ'][mode]);
+ $('hint').textContent=['So với trung vị của 4 kỳ tương đương. Thời gian duy trì tính từ lúc đạt đủ các điều kiện.','Không dùng riêng CDR để kết luận hotline không có cuộc vào.',ratio?'Chỉ theo dõi tỷ lệ theo mã. Không gửi Tím cho từng cuộc.':'Ngưỡng đặt riêng theo mã và chiều gọi. Nhập số cuộc tối thiểu để thử.','Chỉ đếm mỗi người một lần, kể cả khi đã đăng nhập lại.','Kiểm tra số người đang đăng nhập, kể cả agent chưa READY.'][mode];
+ evaluate();
+}
+function evaluate(){
+ const {w,b,p,d,h,x,y,t,enabled,ready}=states.get(key());
+ $('scopeLine').textContent=(mode===2?dir+' · '+code+' · ':'')+name;
+ const out=$('decision'),why=$('why'),preview=$('preview');
+ why.replaceChildren();preview.replaceChildren();preview.hidden=true;
+ function status(title,msg,ok=false){out.textContent=title;out.style.color=ok?'#04694f':'#874708';if(msg)why.textContent=msg}
+ if(!enabled)return status('Đã tắt','Không đánh giá tình huống này.');
+ if(mode===2&&(w===''||(ratio?p:d)===''))return status('Chưa đặt ngưỡng',ratio?'Nhập thời gian và tỷ lệ cần theo dõi.':'Nhập thời gian và số cuộc lỗi tối thiểu.');
+ if([...document.querySelectorAll('#thresholds input[type=number]')].some(i=>i.validity.badInput||!i.validity.valid||i.value===''||(i.id==='sim-p'&&+i.value<=0)||!Number.isSafeInteger(+i.value)&&i.id!=='sim-p'))return status('Chưa đủ điều kiện','Điền đủ các ô. Ngưỡng phải dương, tỷ lệ tối đa 100%. Số cuộc, người và phút phải là số nguyên.');
+ if(!ready)return status('Không gửi Tím','Chưa xác minh đủ dữ liệu cho quy tắc này.');
+ if((ratio||mode===3)&&(y===0||x>y))return status('Kiểm tra số liệu','Tổng phải lớn hơn 0 và không nhỏ hơn số ghi nhận.');
+ let pass=true;
+ function test(ok,txt){pass=pass&&ok;const el=document.createElement('div');el.textContent=(ok?'✓  ':'✕  ')+txt;el.style.color=ok?'#04694f':'#a53119';why.append(el)}
+ let title='',detail='';
+ if(mode<=1){
+ test(y>=b,'Cùng kỳ '+y+' cuộc · tối thiểu '+b);
+ if(mode===0){
+ if(!y)return status('Không gửi Tím','Cùng kỳ bằng 0 nên không tính được mức giảm.');
+ test(100*(y-x)>=p*y,(x<=y?'Giảm ':'Tăng ')+fmt(Math.abs(y-x)*100/y)+'% · cần giảm ≥ '+p+'%');
+ test(y-x>=d,'Hụt '+Math.max(0,y-x)+' cuộc · tối thiểu '+d);
+ test(t>=h,'Duy trì '+t+' phút · tối thiểu '+h);
+ }else test(x===0,'Ghi nhận '+x+' cuộc · yêu cầu 0 cuộc');
+ title='Inbound giảm bất thường';detail='Thực tế: '+x+' cuộc | Cùng kỳ: '+y+' cuộc\nGiảm: '+fmt(100*(y-x)/y)+'%';
+ }else if(mode===2){
+ if(ratio){test(x*100>=p*y,'Tỷ lệ '+fmt(100*x/y)+'% · ngưỡng '+p+'%');return status(pass?'Đạt ngưỡng theo dõi':'Chưa đạt ngưỡng',null,pass)}
+ test(x>=d,x+' cuộc mã '+code+' · tối thiểu '+d);
+ title='Lỗi '+dir;detail='Mã lỗi: '+code+' – '+codes.find(a=>a[0]===code)[1]+'\nSố cuộc lỗi: '+x+' cuộc';
+ }else if(mode===3){
+ test(x>=d,x+' agent logout · tối thiểu '+d);test(100*x>=p*y,'Tỷ lệ '+fmt(100*x/y)+'% · tối thiểu '+p+'%');
+ title='Agent logout đồng loạt';detail='Số agent logout: '+x+'/'+y+' ('+fmt(100*x/y)+'%)';
+ }else{
+ test(x===0,x+' agent đăng nhập · yêu cầu 0');test(t>=w,'Duy trì '+t+' phút · tối thiểu '+w);
+ if(pass)return status('Đạt ngưỡng','Chưa có mẫu tin riêng cho trường hợp không còn agent đăng nhập.',true)
+ }
+ if(!pass)return status('Không gửi Tím');
+ status('Đủ điều kiện gửi Tím',null,true);
+ preview.hidden=false;
+ const end=new Date(Date.UTC(2026,11,22,10,10)),start=new Date(+end-w*60000);
+ const stamp=z=>z.toLocaleDateString('en-GB',{timeZone:'UTC'})+' · '+z.toISOString().slice(11,16);
+ if(isNaN(+start)){preview.hidden=true;return status('Kiểm tra khung giờ','Thời lượng quá lớn.')}
+ preview.textContent='XEM TRƯỚC · DỮ LIỆU MẪU\n\n🔴 [Call Center] '+title+' – '+name+'\nThời gian: '+stamp(start)+'–'+(w>610?stamp(end):'10:10')+'\n'+detail;
+}
+$('choices').onclick=e=>{if(e.target.dataset.mode!==undefined){mode=+e.target.dataset.mode;draw()}};
+$('context').onchange=e=>{if(e.target.id==='direction')dir=e.target.value;else code=e.target.value;draw()};
+$('thresholds').oninput=e=>{const i=e.target;if(!i.dataset.field)return;states.get(key())[i.dataset.field]=i.type==='checkbox'?i.checked:i.value===''?'':+i.value;evaluate()};
+$('resetRule').onclick=()=>{states.delete(key());draw()};
+draw();
+})();
+</script>
+<section id="alerts"><h2>06　Tím Message Templates</h2>
+<nav><a href="#delivery05">Khung template</a><a href="#examples">Ví dụ tin nhắn</a></nav>
+<h3 id="delivery05">A. Khung template</h3>
+<div id="frames">
+<h4>1. Giảm lưu lượng cuộc gọi đến</h4>
+<div class="msg">
+<b>🔴 [Call Center] Inbound giảm bất thường – [Hotline]</b>
+<p>Thời gian: [DD/MM/YYYY] · [HH:mm]–[HH:mm]<br>
+Thực tế: [X] cuộc | Cùng kỳ: [Y] cuộc<br>
+Giảm: [Z]%</p>
+</div>
+<h4>2. Lỗi cuộc gọi</h4>
+<div class="msg">
+<small>Title dùng chung</small>
+<b>🔴 [Call Center] Lỗi [Inbound/Outbound] – [Hotline/Đầu số]</b>
+<hr>
+<small>Title hiển thị theo chiều gọi (chỉ gửi một trong hai)</small>
+<b>🔴 [Call Center] Lỗi Inbound – [Hotline]</b><br>
+<b>🔴 [Call Center] Lỗi Outbound – [Đầu số]</b>
+<hr>
+<small>Nội dung dùng chung</small>
+<p>Thời gian: [DD/MM/YYYY] · [HH:mm]–[HH:mm]<br>
+Mã lỗi: [Mã lỗi] – [Diễn giải]<br>
+Số cuộc lỗi: [X] cuộc</p>
+</div>
+<h4>3. Agent logout đồng loạt</h4>
+<div class="msg">
+<b>🔴 [Call Center] Agent logout đồng loạt – [Tên nhóm]</b>
+<p>Thời gian: [DD/MM/YYYY] · [HH:mm]–[HH:mm]<br>
+Số agent logout: [X]/[Y] ([Z]%)</p>
+</div>
+</div>
+<h3 id="examples">B. Ví dụ tin nhắn trên Tím</h3>
+<div id="samples" class="pair">
+<div class="msg">
+<b>🔴 [Call Center] Inbound giảm bất thường – 1800 6928</b>
+<p>Thời gian: 22/12/2026 · 09:00–09:15<br>
+Thực tế: 30 cuộc | Cùng kỳ: 100 cuộc<br>
+Giảm: 70%</p></div>
+<div class="msg">
+<b>🔴 [Call Center] Lỗi Inbound – 1800 6928</b>
+<p>Thời gian: 22/12/2026 · 09:20–09:30<br>
+Mã lỗi: 503 – Lỗi dịch vụ<br>
+Số cuộc lỗi: 15 cuộc</p></div>
+<div class="msg">
+<b>🔴 [Call Center] Lỗi Outbound – 028 8885 6571</b>
+<p>Thời gian: 22/12/2026 · 10:00–10:10<br>
+Mã lỗi: 403 – Chặn kết nối<br>
+Số cuộc lỗi: 12 cuộc</p></div>
+<div class="msg">
+<b>🔴 [Call Center] Agent logout đồng loạt – Nhóm tư vấn Thuốc</b>
+<p>Thời gian: 22/12/2026 · 14:00–14:05<br>
+Số agent logout: 8/20 (40%)</p></div>
+</div>
+<p><small>Hotline Inbound 1800 6928 theo BRD Call Center Hub. Đầu số Outbound 028 8885 6571 là đầu số gọi ra của tổng đài. Tên nhóm, thời gian và số liệu chỉ dùng để minh họa.</small></p>
+</section>
+</main></body></html>
