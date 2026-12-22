@@ -593,7 +593,7 @@ const T={
       obC:(nm)=>`Gọi thử qua nhà mạng ${nm}, đối chiếu nhà mạng khác cùng nhánh và kiểm tra phản hồi gateway.`
     },
     rules:{
-      drop:['Giảm cuộc gọi vào','15 phút',['Giảm tối thiểu (%)',30],['Hụt ít nhất (lượt)',10],['Mức thường tối thiểu',34],['Duy trì (phút)',5]],
+      drop:['Giảm cuộc gọi vào','15 phút',['Giảm tối thiểu (%)',30],['Hụt ít nhất (lượt)',10],['Mức thường tối thiểu',34]],
       zero:['Mất cuộc gọi vào','5 phút',['Mức thường tối thiểu',10]],
       out:['Lỗi kỹ thuật gọi ra','10 phút',['Tỷ lệ tối thiểu (%)',10],['Hệ số nhân mức thường',3],['Số lỗi tối thiểu',5],['Tổng phiên tối thiểu',10]],
       logout:['Logout hàng loạt','5 phút',['Tỷ lệ tối thiểu (%)',20],['Số người tối thiểu',5]],
@@ -601,7 +601,7 @@ const T={
       feed:['Gián đoạn nguồn dữ liệu','Mỗi phút',['Lần lỗi liên tiếp',2],['Tuổi dữ liệu (phút)',3],['Hệ số nhân độ trễ',3]]
     },
     dryLbls:{
-      drop:['Mức thường (15p)','Thực tế (15p)','Phút duy trì'],
+      drop:['Mức thường (15p)','Thực tế (15p)'],
       zero:['Mức thường (5p)','Thực tế (5p)'],
       out:['Tổng phiên (10p)','Phiên lỗi','Tỷ lệ nền (%)'],
       logout:['Đang đăng nhập','Logout ngoài lịch'],
@@ -611,7 +611,7 @@ const T={
     why:{
       feed:(n,a,x,lim)=>`${n} lần lỗi (ngưỡng ≥ ${a}) · Trễ ${x}p (ngưỡng > ${lim}p)`,
       zero:(x,n,a)=>`${x} lượt gọi vào · Mức thường = ${n} (≥ ${a})`,
-      drop:(p,d,y,n)=>`Giảm ${p} (${d} lượt) trong ${y}p · Mức thường = ${n}`,
+      drop:(p,d,n)=>`Giảm ${p} (${d} lượt) trong 15p · Mức thường = ${n}`,
       out:(x,n,r,fl)=>`${r} · Ngưỡng ≥ ${fl}`,
       ag:(x,n,r,a,b)=>`${r} · Ngưỡng ≥ ${a}% & ≥ ${b} người`
     }
@@ -793,7 +793,7 @@ const T={
       obC:(nm)=>`Place a test outbound call via ${nm}, compare against peer carriers, and check gateway response.`
     },
     rules:{
-      drop:['Inbound Drop','15 min',['Min drop (%)',30],['Min shortfall (calls)',10],['Min baseline',34],['Sustain (min)',5]],
+      drop:['Inbound Drop','15 min',['Min drop (%)',30],['Min shortfall (calls)',10],['Min baseline',34]],
       zero:['Zero Inbound','5 min',['Min baseline',10]],
       out:['Outbound Tech Errors','10 min',['Min error rate (%)',10],['Baseline multiplier',3],['Min errors',5],['Min sessions',10]],
       logout:['Mass Logout','5 min',['Min rate (%)',20],['Min agents',5]],
@@ -801,7 +801,7 @@ const T={
       feed:['Data Feed Outage','Every 1 min',['Consecutive fails',2],['Max data age (min)',3],['Latency multiplier',3]]
     },
     dryLbls:{
-      drop:['Baseline (15m)','Actual (15m)','Sustained (min)'],
+      drop:['Baseline (15m)','Actual (15m)'],
       zero:['Baseline (5m)','Actual (5m)'],
       out:['Sessions (10m)','Failed calls','Baseline error (%)'],
       logout:['Logged-in agents','Off-schedule logouts'],
@@ -811,7 +811,7 @@ const T={
     why:{
       feed:(n,a,x,lim)=>`${n} failed checks (threshold ≥ ${a}) · Age ${x}m (limit > ${lim}m)`,
       zero:(x,n,a)=>`${x} inbound calls · Baseline = ${n} (≥ ${a})`,
-      drop:(p,d,y,n)=>`Dropped ${p} (${d} calls) over ${y}m · Baseline = ${n}`,
+      drop:(p,d,n)=>`Dropped ${p} (${d} calls) over 15m · Baseline = ${n}`,
       out:(x,n,r,fl)=>`${r} · Threshold ≥ ${fl}`,
       ag:(x,n,r,a,b)=>`${r} · Threshold ≥ ${a}% & ≥ ${b}`
     }
@@ -851,9 +851,9 @@ function buildOutboundFor(hl, inc){
 const storeByHl={};
 Object.keys(HOTLINES).forEach(k=>{storeByHl[k]=[buildOutboundFor(HOTLINES[k],false),buildOutboundFor(HOTLINES[k],true)]});
 
-const ruleVals={drop:[30,10,34,5],zero:[10],out:[10,3,5,10],logout:[20,5],disc:[10,3],feed:[2,3,3]};
+const ruleVals={drop:[30,10,34],zero:[10],out:[10,3,5,10],logout:[20,5],disc:[10,3],feed:[2,3,3]};
 const ruleOn={drop:true,zero:true,out:true,logout:true,disc:true,feed:true};
-const dryVals={drop:[49,28,5],zero:[14,0],out:[14,10,2],logout:[30,12],disc:[20,3],feed:[2,1,1]};
+const dryVals={drop:[49,28],zero:[14,0],out:[14,10,2],logout:[30,12],disc:[20,3],feed:[2,1,1]};
 
 const lifecycle=new Map(), incLogs=new Map();
 let rows=[], chartSeries=[];
@@ -881,7 +881,7 @@ function evalRule(k,[n,x,y]){
   if(k==='feed'){const lim=Math.max(b,c*y);return [n>=a||(y>0&&x>lim),t.why.feed(n,a,x,lim)]}
   if(!n) return [false,t.zeroDenom];
   if(k==='zero') return [x===0&&n>=a,t.why.zero(x,n,a)];
-  if(k==='drop') return [n>=c&&(n-x)*100>=a*n&&(n-x)>=b&&y>=d,t.why.drop(pct(ratio(n-x,n)),n-x,y,n)];
+  if(k==='drop') return [n>=c&&(n-x)*100>=a*n&&(n-x)>=b,t.why.drop(pct(ratio(n-x,n)),n-x,n)];
   const rate=ratio(x,n);
   if(k==='out'){const fl=Math.max(a,b*y);return [n>=d&&x>=c&&rate>=fl,t.why.out(x,n,pct(rate),pct(fl))]}
   return [rate>=a&&x>=b,t.why.ag(x,n,pct(rate),a,b)];
@@ -908,7 +908,7 @@ function alertsNow(){
     const isData=k==='feed', sKey=`${st.hl}:${st.demo}:${slug}`, stage=lifecycle.get(sKey)||1;
     const scopeTxt=g<0?`${t.allEcom} (${hl.num})`:`${gName(hl.groups[g])} (${ln})`;
     const dKey=st.inc?st.demo:'normal';
-    const deepLink=`https://cch-prototype.github.io/call-monitor/#incident/${slug}?hl=${hl.num}&demo=${dKey}`;
+    const deepLink=`https://cch-prototype.github.io/call-monitor/demo.html#incident/${slug}?hl=${hl.num}&demo=${dKey}`;
     const c=t.chatLbl;
     const chat=`[${isData?c.warn:c.crit}]\n${c.scope}: ${scopeTxt}\n${c.sign}: ${title}\n${c.detail}: ${why}\n${c.layer}: ${layer}\n${c.status}: ${t.stages[stage]}\n${c.link}: ${deepLink}`;
     list.push({id:slug,k,g,h:ln,line,isData,stage,title:`${g<0?t.allEcom:gName(hl.groups[g])} · ${title}`,meta:why,layer,check,chat});
@@ -932,7 +932,7 @@ function alertsNow(){
     const c=t.chatLbl, slug='agent-feed-outage', sKey=`${st.hl}:${st.demo}:${slug}`, stage=lifecycle.get(sKey)||1;
     const title=t.incText.fdT(st.demo==='stale');
     const shared={...feeds[0],g:-1,h:t.src4,id:slug,stage,title:`${t.allEcom} · ${title}`,
-      chat:`[${c.warn}]\n${c.scope}: ${t.allEcom} (${hl.num})\n${c.sign}: ${title}\n${c.detail}: ${feeds[0].meta}\n${c.layer}: ${t.layers.dataFeed}\n${c.status}: ${t.stages[stage]}\n${c.link}: https://cch-prototype.github.io/call-monitor/#incident/${slug}?hl=${hl.num}&demo=${st.inc?st.demo:'normal'}`};
+      chat:`[${c.warn}]\n${c.scope}: ${t.allEcom} (${hl.num})\n${c.sign}: ${title}\n${c.detail}: ${feeds[0].meta}\n${c.layer}: ${t.layers.dataFeed}\n${c.status}: ${t.stages[stage]}\n${c.link}: https://cch-prototype.github.io/call-monitor/demo.html#incident/${slug}?hl=${hl.num}&demo=${st.inc?st.demo:'normal'}`};
     return [...list.filter(x=>!x.isData),shared];
   }
   return list;
