@@ -336,5 +336,88 @@ Số agent logout: 8/20 (40%)</p></div>
 </div>
 <p><small>Hotline Inbound 1800 6928 theo BRD Call Center Hub. Đầu số Outbound 028 8885 6571 là đầu số gọi ra của tổng đài. Tên nhóm, thời gian và số liệu chỉ dùng để minh họa.</small></p>
 </section>
-</main></body></html>
+</main><style>
+#gy *{box-sizing:border-box}#gy{font-size:15px;line-height:1.45;color:#172b4d}
+#gy button{font:inherit;font-weight:600;border-radius:6px;padding:7px 12px;cursor:pointer;border:1px solid #cbd6e7;background:#fff;color:#172b4d}#gy button:disabled{opacity:.6}#gy button:focus-visible,#gy textarea:focus-visible,#gy input:focus-visible{outline:3px solid #8bb8f0;outline-offset:1px}
+#gy .pr{background:#0754ad;border-color:#0754ad;color:#fff}
+#gy .bar{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 36px);background:#fff;border:1px solid #d5e0ee;border-radius:10px;padding:8px;box-shadow:0 6px 22px #172b4d2e}#gy .bar span{padding:0 6px;font-size:14px}
+#gy .pin{position:absolute;z-index:40;min-width:30px;height:30px;padding:0 8px;border-radius:15px 15px 15px 3px;background:#ffb300;border:2px solid #fff;color:#3d2a00;font-size:14px;line-height:1;box-shadow:0 2px 7px #172b4d55}#gy .pin.done{background:#dfe5ee;color:#42526e}#gy .pin.on{outline:3px solid #0754ad}
+#gy .card{position:absolute;z-index:55;width:340px;max-width:calc(100vw - 24px);background:#fff;border:1px solid #d5e0ee;border-radius:10px;box-shadow:0 10px 30px #172b4d3d}
+#gy .hd{display:flex;gap:10px;justify-content:space-between;align-items:start;padding:12px 14px;border-bottom:1px solid #e6ecf4}#gy .q{color:#42526e;font-size:13px;border-left:3px solid #ffb300;padding-left:8px;overflow-wrap:anywhere}#gy .hd button{padding:3px 9px;font-size:13px}
+#gy .ms{max-height:270px;overflow:auto;padding:12px 14px 2px}#gy .m{max-width:88%;width:fit-content;background:#f0f3f8;border-radius:10px 10px 10px 3px;padding:7px 11px;margin-bottom:10px;white-space:pre-line;overflow-wrap:anywhere}#gy .m.me{margin-left:auto;background:#dcebff;border-radius:10px 10px 3px 10px}#gy .m small{display:block;color:#42526e;font-size:12px}#gy .m.t small b{color:#0754ad}
+#gy form{padding:12px 14px;margin:0}#gy textarea,#gy input{display:block;width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid #bdcbde;border-radius:6px;background:#fff;color:inherit;margin:0 0 8px}#gy textarea{min-height:66px;resize:vertical}#gy .ac{display:flex;gap:8px;flex-wrap:wrap}#gy .er{color:#a53119;font-size:14px;margin:0 0 8px}#gy .er:empty{display:none}#gy p{margin:0 0 8px}
+body.gy-on main{cursor:crosshair}body.gy-on .gy-h,.gy-sel{outline:2px solid #ffb300!important;outline-offset:3px;background-color:#fff8e1!important}
+@media(max-width:600px){#gy .card{position:fixed;left:0!important;right:0;top:auto!important;bottom:0;width:100%;max-width:none;border-radius:14px 14px 0 0;z-index:70}#gy .bar{right:10px;bottom:10px}}
+@media print{#gy{display:none!important}}
+</style>
+<div id="gy"></div>
+<script>
+(()=>{
+const API='https://script.google.com/macros/s/AKfycbxSn6WK_HM6cfVQRHBC3fndfuEg50MJNaAc1oz6_T_cqCsX3y2uEAxi6UPOE1hWAFU/exec',DEMO=false;if(!API&&!DEMO)return;
+const root=document.getElementById('gy'),main=document.querySelector('main');
+const SEL='h2,h3,h4,p,li,td,th,pre,.msg,.sim,summary,figcaption';
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n},btn=(x,f,c)=>{const b=el('button',c||'',x);b.type='button';b.onclick=f;return b};
+const mem={},get=k=>{try{return localStorage.getItem(k)||mem[k]||''}catch{return mem[k]||''}},put=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v)}catch{}};
+let items=[],team=false,on=false,showDone=false,sel=null,pend=null,draft='',hov=null,back=null,timer=0;
+const mine=new Set(get('gy-mine').split(','));
+const bar=el('div','bar'),pins=el('div'),card=el('div','card');card.hidden=true;card.setAttribute('role','dialog');card.setAttribute('aria-label','Góp ý');root.append(pins,card,bar);
+const clean=n=>n.textContent.replace(/\s+/g,' ').trim(),quote=n=>n.matches('.sim')?'Khung demo ngưỡng':clean(n).slice(0,110);
+const secName=s=>clean(s.querySelector('h2')).replace(/^\d+\s*/,'').slice(0,80);
+const secs=()=>[...main.querySelectorAll('section[id]')].filter(s=>s.querySelector('h2'));
+const all=s=>[...s.querySelectorAll(SEL)].filter(n=>n.matches('.sim')||!n.closest('.sim'));
+function pick(t){if(!(t instanceof Element)||!main.contains(t))return null;const n=t.closest('.sim')||t.closest(SEL);return n&&n.closest('section[id]')&&clean(n)?n:null}
+function anchor(n){const s=n.closest('section[id]');return{section:secName(s),quote:quote(n),pos:s.id+':'+all(s).indexOf(n)}}
+// Tìm lại đúng chỗ theo chữ. Chữ đã bị sửa thì gắn về tên mục.
+function find(a){const [id,i]=a.pos.split(':'),s=secs().find(x=>x.id===id)||secs().find(x=>secName(x)===a.section);if(!s)return[main.querySelector('h1'),true];const l=all(s);if(l[i]&&quote(l[i])===a.quote)return[l[i],false];const n=l.find(x=>quote(x)===a.quote);return n?[n,false]:[s.querySelector('h2'),true]}
+const demo=[
+{id:'a',thread:'a',time:'2026-12-22T07:10:00Z',section:'Alert Thresholds',quote:'Khung demo ngưỡng',pos:'thresholds:0',by:'Người xem',text:'Ví dụ: Hotline nhỏ ít cuộc thì ngưỡng 34 có cao quá không?',status:'Đang mở'},
+{id:'b',thread:'a',time:'2026-12-22T07:25:00Z',by:'Team CP',text:'Ví dụ: Dạ có ạ. Team CP sẽ đề xuất ngưỡng riêng cho hotline nhỏ.'}];
+async function call(p){
+ if(DEMO){await new Promise(r=>setTimeout(r,150));if(p.action==='add')demo.push({...p,thread:p.thread||p.id,time:new Date().toISOString(),by:team?'Team CP':'Người xem',status:'Đang mở'});if(p.action==='status')demo.find(x=>x.id===p.thread).status=p.done?'Đã xong':'Đang mở';return{ok:true,team,items:[...demo]}}
+ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...p,code:get('gy-code')})});return r.json()}
+async function run(p){const r=await call(p);if(!r.ok){if(r.error==='code'){put('gy-code','');throw 'code'}throw 'net'}items=r.items;team=r.team;draw();return r}
+const roots=()=>items.filter(i=>i.id===i.thread),isDone=r=>r.status==='Đã xong';
+function draw(){
+ bar.replaceChildren();const n=roots().filter(r=>!isDone(r)).length,d=roots().length-n;
+ if(on)bar.append(el('span','','Bấm vào chỗ muốn góp ý'),btn('Xong',()=>mode(false)));
+ else{if(DEMO)bar.append(btn('Thử vai: '+(team?'Team CP':'Người xem'),()=>{team=!team;draw();if(sel)show()}));
+ if(d)bar.append(btn(showDone?'Ẩn phần đã xong':'Hiện '+d+' đã xong',()=>{showDone=!showDone;draw()}));
+ bar.append(btn('Góp ý'+(n?' ('+n+')':''),()=>mode(true),'pr'))}
+ place()}
+function place(){
+ bar.style.display=card.hidden?'':'none';
+ const cur=document.activeElement?.dataset?.pin,used=[];pins.replaceChildren();
+ for(const r of roots()){if(isDone(r)&&!showDone&&sel?.thread!==r.id)continue;const [n]=find(r),b=n.getBoundingClientRect();if(!b.width)continue;
+  const c=items.filter(i=>i.thread===r.id).length,p=btn(String(c),()=>openThread(r.id,p),'pin'+(isDone(r)?' done':'')+(sel?.thread===r.id?' on':''));p.dataset.pin=r.id;p.setAttribute('aria-label','Góp ý: '+r.quote+', '+c+' tin');
+  let x=Math.min(b.right-14,document.documentElement.clientWidth-44)+scrollX,y=b.top-12+scrollY;while(used.some(u=>Math.abs(u[0]-x)<34&&Math.abs(u[1]-y)<30))x-=36;used.push([x,y]);p.style.left=Math.max(4,x)+'px';p.style.top=Math.max(4,y)+'px';pins.append(p);if(cur===r.id)p.focus({preventScroll:true})}
+ if(sel&&!card.hidden){const [n]=find(sel),b=n.getBoundingClientRect(),w=card.offsetWidth;card.style.left=Math.max(12,Math.min(b.right-w,document.documentElement.clientWidth-w-12))+scrollX+'px';card.style.top=(n.matches('.sim')?b.top+20:b.bottom+10)+scrollY+'px'}}
+let q=0;const later=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(place)};
+function mode(v){if(v&&!DEMO&&!get('gy-code'))return askCode();on=v;document.body.classList.toggle('gy-on',v);hov?.classList.remove('gy-h');hov=null;if(v)close();
+ secs().flatMap(all).forEach(n=>{if(v&&!n.hasAttribute('tabindex')&&clean(n)){n.tabIndex=0;n.dataset.gyt=1}else if(!v&&n.dataset.gyt){n.removeAttribute('tabindex');delete n.dataset.gyt}});draw()}
+function mark(n){document.querySelectorAll('.gy-sel').forEach(x=>x.classList.remove('gy-sel'));n?.classList.add('gy-sel')}
+function close(){card.hidden=true;sel=null;mark();clearInterval(timer);place();back?.isConnected&&back.focus({preventScroll:true})}
+function openThread(id,b){const r=items.find(i=>i.id===id);if(sel?.thread!==id){draft='';pend=null}back=b;sel={...r,thread:id};show();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)run({action:'list'}).then(fill).catch(()=>{})},20000)}
+function openNew(n){draft='';pend=null;sel=anchor(n);mode2();show()}
+function mode2(){const s=sel;mode(false);sel=s}
+let ms;function fill(){if(!sel||!ms?.isConnected)return;const l=sel.thread?items.filter(i=>i.thread===sel.thread):[];if(ms.childElementCount===l.length&&l.length)return;ms.replaceChildren();l.forEach(i=>{const me=mine.has(i.id),m=el('div','m'+(me?' me':'')+(i.by==='Team CP'?' t':'')),s=el('small');s.append(el('b','',i.by==='Team CP'?'Team CP':me?'Bạn':'Người xem'),i.time?' · '+new Date(i.time).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'');m.append(s,i.text);ms.append(m)});ms.scrollTop=1e6}
+function show(err){const [n,lost]=find(sel),r=sel.thread&&items.find(i=>i.id===sel.thread);mark(n);card.hidden=false;card.replaceChildren();
+ const h=el('div','hd'),t=el('div','q',sel.quote);if(lost)t.append(el('div','','(Chỗ này trong tài liệu đã được sửa)'));h.append(t,btn('Đóng',close));ms=el('div','ms');card.append(h,ms);fill();if(!sel.thread)ms.remove();
+ const f=el('form'),e=el('p','er',err||'');e.setAttribute('role','alert');const x=el('textarea');x.maxLength=2000;x.value=draft;x.placeholder=sel.thread?'Trả lời…':'Nhập góp ý…';x.setAttribute('aria-label',sel.thread?'Trả lời':'Nội dung góp ý');x.oninput=()=>{draft=x.value;pend=null};
+ const b=el('button','pr','Gửi');b.type='submit';const a=el('div','ac');a.append(b);if(r&&team)a.append(btn(isDone(r)?'Mở lại':'Đánh dấu đã xong',async v=>{v.target.disabled=true;const done=!isDone(r);try{await run({action:'status',thread:r.id,done});done?close():show()}catch(k){fail(k)}}));
+ f.append(e,x,a);card.append(f);const fail=k=>k==='code'?askCode('Mã góp ý chưa đúng.'):(e.textContent='Chưa gửi được. Kiểm tra mạng rồi thử lại, nội dung vẫn còn ở đây.',b.disabled=false,b.textContent='Gửi',place());
+ f.onsubmit=async v=>{v.preventDefault();const text=x.value.trim();if(!text){e.textContent='Nhập nội dung trước khi gửi.';return}b.disabled=true;b.textContent='Đang gửi…';pend??=Date.now().toString(36)+Math.random().toString(36).slice(2,8);const id=pend;mine.add(id);put('gy-mine',[...mine].slice(-200).join(','));
+  try{await run({action:'add',id,text,thread:sel.thread||'',section:sel.section,quote:sel.quote,pos:sel.pos});draft='';pend=null;openThread(sel.thread||id,back)}catch(k){fail(k)}};
+ x.onkeydown=v=>{if(v.key==='Enter'&&(v.metaKey||v.ctrlKey))f.requestSubmit()};
+ place();x.focus({preventScroll:true});const c=card.getBoundingClientRect();const dy=c.bottom>innerHeight-10?c.bottom-innerHeight+20:c.top<10?c.top-90:0;if(dy)scrollBy({top:dy,behavior:'instant'})}
+function askCode(err){sel=null;mark();card.hidden=false;card.replaceChildren();const h=el('div','hd');h.append(el('b','','Nhập mã góp ý'),btn('Đóng',close));const f=el('form'),e=el('p','er',err||''),i=el('input'),b=el('button','pr','Tiếp tục');b.type='submit';i.required=true;i.setAttribute('aria-label','Mã góp ý');e.setAttribute('role','alert');f.append(el('p','','Mã được gửi kèm link tài liệu. Chỉ nhập một lần trên máy này.'),e,i,b);card.append(h,f);card.style.left=Math.max(12,document.documentElement.clientWidth-360)+scrollX+'px';card.style.top=scrollY+innerHeight-300+'px';i.focus({preventScroll:true});
+ f.onsubmit=async v=>{v.preventDefault();b.disabled=true;put('gy-code',i.value.trim());try{await run({action:'list'});card.hidden=true;mode(true)}catch(k){k==='code'?askCode('Mã góp ý chưa đúng.'):(e.textContent='Chưa kết nối được. Kiểm tra mạng rồi thử lại.',b.disabled=false)}}}
+document.addEventListener('mouseover',e=>{if(!on)return;const n=pick(e.target);if(n!==hov){hov?.classList.remove('gy-h');hov=n;n?.classList.add('gy-h')}});
+document.addEventListener('click',e=>{if(!on||root.contains(e.target))return;e.preventDefault();e.stopPropagation();const n=pick(e.target);if(n)openNew(n)},true);
+for(const k of['mousedown','pointerdown'])document.addEventListener(k,e=>{if(on&&!root.contains(e.target)&&main.contains(e.target))e.preventDefault()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!card.hidden)close();else if(on)mode(false)}else if(on&&e.key==='Enter'&&main.contains(e.target)){const n=pick(e.target);if(n){e.preventDefault();openNew(n)}}},true);
+addEventListener('resize',later);new ResizeObserver(later).observe(main);main.addEventListener('toggle',later,true);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!DEMO&&get('gy-code'))run({action:'list'}).then(fill).catch(()=>{})});
+draw();if(DEMO||get('gy-code'))run({action:'list'}).catch(()=>{});
+})();
+</script>
+</body></html>
 
