@@ -95,7 +95,7 @@ section ul.calc{background:#f3f7fc;border-left:3px solid #357de0;padding:6px 14p
 <section id="scope"><h2>02　Business Requirements &amp; Scope</h2>
 <p>Để xác định thời điểm và phạm vi ảnh hưởng của từng dấu hiệu gián đoạn, team CP đề xuất theo dõi các chỉ số sau.</p>
 <ul class="points">
-<li><b>Inbound:</b> Theo dõi số cuộc gọi đến từng hotline, mức giảm so với cùng kỳ và thời gian kéo dài. Ghi nhận riêng trường hợp không có cuộc gọi đến.</li>
+<li><b>Inbound:</b> Theo dõi số cuộc gọi đến từng hotline và mức giảm so với cùng kỳ. Ghi nhận riêng trường hợp không có cuộc gọi đến.</li>
 <li><b>Outbound:</b> Thống kê số cuộc gọi ra gặp lỗi dịch vụ theo từng đầu số và mã lỗi MPT. Tách riêng các trường hợp khách hàng bận hoặc không nghe máy.</li>
 <li><b>Agent:</b> Theo dõi số lượng và tỷ lệ agent đăng xuất ngoài kế hoạch, số người đã đăng nhập lại và nhóm không còn agent đăng nhập trong giờ trực.</li>
 </ul>
@@ -210,13 +210,13 @@ function draw(){
  $('context').innerHTML=mode===2?select('direction','Chiều gọi',['Inbound','Outbound'].map(x=>[x,x]),dir)+select('errorCode','Mã MPT',codes.map(([k,v])=>[k,k+' · '+v]),code):'';
  ratio=mode===2&&['486','487','603'].includes(code);
  name=mode>=3?'Nhóm tư vấn Thuốc':mode===2&&dir==='Outbound'?'028 8885 6571':'1800 6928';
- const w=['w','Khung giờ (phút)',15],base=['b','Cùng kỳ tối thiểu (cuộc)',34],pct=['p','Mức giảm tối thiểu (%)',30],hold=['h','Duy trì tối thiểu (phút)',5];
+ const w=['w','Khung giờ (phút)',15],base=['b','Cùng kỳ (cuộc)',34],pct=['p','Mức giảm (%)',30];
  const fields=[
- [[w,base,pct,['d','Số cuộc hụt tối thiểu',10],hold],[['y','Cùng kỳ (cuộc)',100],['x','Thực tế (cuộc)',30],['t','Đã duy trì (phút)',5]]],
- [[['w','Khung giờ (phút)',5],['b','Cùng kỳ tối thiểu (cuộc)',10]],[['y','Cùng kỳ (cuộc)',10],['x','Thực tế (cuộc)',0]]],
- [[['w','Khung giờ (phút)',['500','503'].includes(code)?10:''],ratio?['p','Tỷ lệ tối thiểu (%)','']:['d','Số cuộc lỗi tối thiểu','']],[['x','Số cuộc có mã '+code,12],...(ratio?[['y','Tổng số cuộc',100]]:[])]],
- [[['w','Khung giờ (phút)',5],['d','Số agent tối thiểu',5],['p','Tỷ lệ tối thiểu (%)',20]],[['y','Agent trực đầu kỳ',25],['x','Agent logout ngoài lịch',5]]],
- [[['w','Thời gian liên tục (phút)',2]],[['x','Agent đang đăng nhập',0],['t','Đã duy trì (phút)',2]]]
+ [[w,base,pct,['d','Số cuộc giảm',10]],[['y','Cùng kỳ (cuộc)',100],['x','Thực tế (cuộc)',30]]],
+ [[['w','Khung giờ (phút)',5],['b','Cùng kỳ (cuộc)',10]],[['y','Cùng kỳ (cuộc)',10],['x','Thực tế (cuộc)',0]]],
+ [[['w','Khung giờ (phút)',['500','503'].includes(code)?10:''],ratio?['p','Tỷ lệ (%)','']:['d','Số cuộc lỗi','']],[['x','Số cuộc có mã '+code,12],...(ratio?[['y','Tổng số cuộc',100]]:[])]],
+ [[['w','Khung giờ (phút)',5],['d','Số agent logout',5],['p','Tỷ lệ logout (%)',20]],[['y','Agent trực đầu kỳ',25],['x','Agent logout ngoài lịch',5]]],
+ [[['w','Thời gian không có agent (phút)',2]],[['x','Agent đang đăng nhập',0],['t','Thời gian không có agent (phút)',2]]]
  ][mode];
  if(!states.has(key()))states.set(key(),{enabled:true,ready:true});
  const state=states.get(key());
@@ -229,17 +229,17 @@ function draw(){
  function check(k,label){return '<label class="tick"><input type="checkbox" data-field="'+k+'" '+(state[k]?'checked':'')+'>'+label+'</label>'}
  $('limits').innerHTML=inputs(fields[0],1)+check('enabled',ratio?'Bật theo dõi tỷ lệ':'Bật cảnh báo thử');
  $('facts').innerHTML=inputs(fields[1],0)+check('ready',['Nguồn trực tiếp đủ dữ liệu và có 4 kỳ tương đương','Nguồn trực tiếp hoạt động và đủ 4 kỳ','Đã loại trùng, cùng đầu số và chiều gọi','Đã xác minh phiên và lịch trực','Có lịch trực và nguồn trạng thái hợp lệ'][mode]);
- $('hint').textContent=['So với trung vị của 4 kỳ tương đương. Thời gian duy trì tính từ lúc đạt đủ các điều kiện.','Không dùng riêng CDR để kết luận hotline không có cuộc vào.',ratio?'Chỉ theo dõi tỷ lệ theo mã. Không gửi Tím cho từng cuộc.':'Ngưỡng đặt riêng theo mã và chiều gọi. Nhập số cuộc tối thiểu để thử.','Chỉ đếm mỗi người một lần, kể cả khi đã đăng nhập lại.','Kiểm tra số người đang đăng nhập, kể cả agent chưa READY.'][mode];
+ $('hint').textContent=['So với trung vị của 4 kỳ tương đương.','Không dùng riêng CDR để kết luận hotline không có cuộc vào.',ratio?'Chỉ theo dõi tỷ lệ theo mã. Không gửi Tím cho từng cuộc.':'Ngưỡng đặt riêng theo mã và chiều gọi. Nhập số cuộc lỗi để thử.','Chỉ đếm mỗi người một lần, kể cả khi đã đăng nhập lại.','Kiểm tra số người đang đăng nhập, kể cả agent chưa READY.'][mode];
  evaluate();
 }
 function evaluate(){
- const {w,b,p,d,h,x,y,t,enabled,ready}=states.get(key());
+ const {w,b,p,d,x,y,t,enabled,ready}=states.get(key());
  $('scopeLine').textContent=(mode===2?dir+' · '+code+' · ':'')+name;
  const out=$('decision'),why=$('why'),preview=$('preview');
  why.replaceChildren();preview.replaceChildren();preview.hidden=true;
  function status(title,msg,ok=false){out.textContent=title;out.style.color=ok?'#04694f':'#874708';if(msg)why.textContent=msg}
  if(!enabled)return status('Đã tắt','Không đánh giá tình huống này.');
- if(mode===2&&(w===''||(ratio?p:d)===''))return status('Chưa đặt ngưỡng',ratio?'Nhập thời gian và tỷ lệ cần theo dõi.':'Nhập thời gian và số cuộc lỗi tối thiểu.');
+ if(mode===2&&(w===''||(ratio?p:d)===''))return status('Chưa đặt ngưỡng',ratio?'Nhập thời gian và tỷ lệ cần theo dõi.':'Nhập thời gian và số cuộc lỗi.');
  if([...document.querySelectorAll('#thresholds input[type=number]')].some(i=>i.validity.badInput||!i.validity.valid||i.value===''||(i.id==='sim-p'&&+i.value<=0)||!Number.isSafeInteger(+i.value)&&i.id!=='sim-p'))return status('Chưa đủ điều kiện','Điền đủ các ô. Ngưỡng phải dương, tỷ lệ tối đa 100%. Số cuộc, người và phút phải là số nguyên.');
  if(!ready)return status('Không gửi Tím','Chưa xác minh đủ dữ liệu cho quy tắc này.');
  if((ratio||mode===3)&&(y===0||x>y))return status('Kiểm tra số liệu','Tổng phải lớn hơn 0 và không nhỏ hơn số ghi nhận.');
@@ -247,23 +247,22 @@ function evaluate(){
  function test(ok,txt){pass=pass&&ok;const el=document.createElement('div');el.textContent=(ok?'✓  ':'✕  ')+txt;el.style.color=ok?'#04694f':'#a53119';why.append(el)}
  let title='',detail='';
  if(mode<=1){
- test(y>=b,'Cùng kỳ '+y+' cuộc · tối thiểu '+b);
+ test(y>=b,'Cùng kỳ: '+y+' cuộc (ngưỡng ≥ '+b+')');
  if(mode===0){
  if(!y)return status('Không gửi Tím','Cùng kỳ bằng 0 nên không tính được mức giảm.');
- test(100*(y-x)>=p*y,(x<=y?'Giảm ':'Tăng ')+fmt(Math.abs(y-x)*100/y)+'% · cần giảm ≥ '+p+'%');
- test(y-x>=d,'Hụt '+Math.max(0,y-x)+' cuộc · tối thiểu '+d);
- test(t>=h,'Duy trì '+t+' phút · tối thiểu '+h);
- }else test(x===0,'Ghi nhận '+x+' cuộc · yêu cầu 0 cuộc');
+ test(100*(y-x)>=p*y,'Mức giảm: '+(x<=y?fmt((y-x)*100/y)+'%':'không giảm')+' (ngưỡng ≥ '+p+'%)');
+ test(y-x>=d,'Số cuộc giảm: '+Math.max(0,y-x)+' cuộc (ngưỡng ≥ '+d+')');
+ }else test(x===0,'Thực tế: '+x+' cuộc (ngưỡng = 0)');
  title='Inbound giảm bất thường';detail='Thực tế: '+x+' cuộc | Cùng kỳ: '+y+' cuộc\nGiảm: '+fmt(100*(y-x)/y)+'%';
  }else if(mode===2){
- if(ratio){test(x*100>=p*y,'Tỷ lệ '+fmt(100*x/y)+'% · ngưỡng '+p+'%');return status(pass?'Đạt ngưỡng theo dõi':'Chưa đạt ngưỡng',null,pass)}
- test(x>=d,x+' cuộc mã '+code+' · tối thiểu '+d);
+ if(ratio){test(x*100>=p*y,'Tỷ lệ: '+fmt(100*x/y)+'% (ngưỡng ≥ '+p+'%)');return status(pass?'Đạt ngưỡng theo dõi':'Chưa đạt ngưỡng',null,pass)}
+ test(x>=d,'Số cuộc lỗi: '+x+' cuộc (ngưỡng ≥ '+d+')');
  title='Lỗi '+dir;detail='Mã lỗi: '+code+' – '+codes.find(a=>a[0]===code)[1]+'\nSố cuộc lỗi: '+x+' cuộc';
  }else if(mode===3){
- test(x>=d,x+' agent logout · tối thiểu '+d);test(100*x>=p*y,'Tỷ lệ '+fmt(100*x/y)+'% · tối thiểu '+p+'%');
+ test(x>=d,'Số agent logout: '+x+' (ngưỡng ≥ '+d+')');test(100*x>=p*y,'Tỷ lệ logout: '+fmt(100*x/y)+'% (ngưỡng ≥ '+p+'%)');
  title='Agent logout đồng loạt';detail='Số agent logout: '+x+'/'+y+' ('+fmt(100*x/y)+'%)';
  }else{
- test(x===0,x+' agent đăng nhập · yêu cầu 0');test(t>=w,'Duy trì '+t+' phút · tối thiểu '+w);
+ test(x===0,'Agent đang đăng nhập: '+x+' (ngưỡng = 0)');test(t>=w,'Thời gian không có agent: '+t+' phút (ngưỡng ≥ '+w+')');
  if(pass)return status('Đạt ngưỡng','Chưa có mẫu tin riêng cho trường hợp không còn agent đăng nhập.',true)
  }
  if(!pass)return status('Không gửi Tím');
